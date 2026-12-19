@@ -70,3 +70,70 @@ nav [data-language]{min-height:32px;padding:0 6px;font-size:12px}
 @media(max-width:540px){nav [data-language]{padding:0 2px}#openHeading{font-size:18px}}
 @media(max-width:390px){#sceneForm .heading{gap:4px}#openHeading{font-size:16px}#sceneForm .heading [data-language]{width:95px;font-size:12px}
   .tools button,.pair button,#views button{padding-inline:4px}.tools{gap:2px}.tools button{font-size:11px}}
+
+/* Keep the export action above the scrollable 3D surface, including expanded mode. */
+.standalone.wide header{display:flex}
+.standalone.wide main{height:calc(100dvh - var(--head))}
+.standalone nav{order:1;flex-shrink:0}
+.standalone #top>.pair{display:none}
+.standalone #save{
+  background:var(--green);color:#082e27;border:none;min-height:44px;
+  padding-inline:15px;gap:7px;font-size:14px;font-weight:800;
+}
+.standalone #save:hover{background:#aaf3d6}
+.standalone #save span,.standalone #save svg{display:inline-block}
+.standalone #full[aria-pressed=true]{color:var(--green);border-color:#528578;background:#253f3b}
+.standalone #main{overscroll-behavior-y:contain;scroll-padding-bottom:env(safe-area-inset-bottom)}
+.standalone #top,.standalone .metrics,.standalone .tools,.standalone .player{flex-shrink:0}
+@media(max-width:770px),(max-height:540px){
+  body.standalone{--head:60px}
+  .standalone header{gap:6px;padding:0 10px}
+  .standalone .brand{gap:6px;font-size:18px}
+  .standalone .brand svg{width:26px}
+  .standalone nav{gap:5px;padding:0;background:transparent}
+  .standalone nav [data-language],.standalone #open{min-height:42px}
+  .standalone #open{padding:0 10px;border-color:var(--line)}
+  .standalone #open svg{display:block}
+  .standalone #save{padding-inline:13px;font-size:13px}
+  .standalone #save svg{width:18px;height:18px;stroke-width:2}
+  .standalone #top{padding:8px 0;min-height:54px}
+  .standalone #main{padding-bottom:env(safe-area-inset-bottom)}
+  .standalone #workspace{min-height:clamp(245px,100dvh - 118px,368px);flex-shrink:0}
+  .standalone #stage{min-height:0}
+  .standalone .player{max-width:100%}
+  .standalone #timeline{min-width:0}
+  .standalone #time{min-width:32px}
+  .standalone #details{min-width:38px;min-height:38px}
+  .standalone .pill b{font-size:12px}
+  .standalone .tools .pair{flex-shrink:0}
+  .standalone .tools{flex-wrap:wrap}
+  .standalone .tools>button,.standalone #views button{min-width:31px;min-height:36px;padding:0 6px}
+}
+@media(max-width:440px){
+  .standalone #open span,.standalone #path{display:none}
+  .standalone #save{padding-inline:11px}
+  .standalone #main{padding-inline:7px}
+  .standalone .tools{gap:3px;padding:6px 5px}
+  .standalone .tools>button,.standalone #views button{padding-inline:4px}
+}
+@media(max-width:369px){
+  .standalone .brand{font-size:0;gap:0}
+  .standalone header{padding-inline:7px}
+  .standalone #main{padding-inline:4px}
+  .standalone .tools{padding-inline:2px;gap:2px}
+  .standalone .tools>button,.standalone #views button{min-width:28px;padding-inline:3px}
+  .standalone .tools .pair{padding:1px}
+  .standalone .tools .spacer{display:none}
+  .standalone .tools #home{margin-left:auto}
+  .standalone #materials button{padding-inline:2px;font-size:11px}
+  .standalone #views button{min-width:27px;padding-inline:3px}
+  .standalone .tools .pair{gap:0}
+  .standalone #timeline{gap:5px}
+  .standalone #clip{width:84px}
+}
+@media(max-height:470px){
+  body.standalone{--head:52px}
+  .standalone #workspace{min-height:230px}
+  .standalone #top{min-height:46px;padding:4px 0}
+  .standalone .tools,.standalone .player{min-height:44px;padding-block:4px}
+}

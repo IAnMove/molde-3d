@@ -18,7 +18,7 @@ const browser=await chromium.launch({
 const failures=[];
 async function check(scene,width,lang){
   const name=(scene?"scene-":"studio-")+width+"-"+lang;
-  const page=await browser.newPage({viewport:{width,height:width<600?844:940},offline:true,acceptDownloads:true,
+  const page=await browser.newPage({isMobile:scene&&width<600,hasTouch:scene&&width<600,viewport:{width,height:width<600?844:940},offline:true,acceptDownloads:true,
     locale:lang==="es"?"es-ES":"en-US",serviceWorkers:"block"});
   page.setDefaultTimeout(180_000);
   page.on("pageerror",err=>failures.push(err.message));
@@ -77,8 +77,34 @@ async function check(scene,width,lang){
       await page.click("#details");
       assert.match(await title("#report"),/Maximum pose error/);
       await page.click("#close");
+      // Orbit controls own the canvas touch gestures. Export must stay reachable
+      // without trying to scroll over the model or leaving the comparison.
+      const assertDownload = async label=>{
+        const state=await page.locator("#save").evaluate(button=>{
+          const rect=button.getBoundingClientRect();
+          return {label:button.innerText.trim(),height:rect.height,
+            inView:rect.top>=0&&rect.bottom<=innerHeight&&rect.left>=0&&rect.right<=innerWidth,
+            hit:button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2))};
+        });
+        assert.ok(state.inView&&state.hit&&state.height>=44,JSON.stringify(state));
+        assert.equal(state.label,label);
+      };
+      await assertDownload("Download GLB");
+      if(width<600){
+        await page.locator("#full").tap();
+        assert.equal(await page.getAttribute("#full","aria-pressed"),"true");
+        await language("es");await assertDownload("Descargar GLB");
+        await language("en");
+        for(const [w,h] of [[320,474],[360,602],[390,740],[430,806],[844,346]]){
+          await page.setViewportSize({width:w,height:h});
+          await overflow();await assertDownload("Download GLB");
+        }
+        await page.setViewportSize({width,height:720});
+        await snap("expanded");
+      }
       const downloading=page.waitForEvent("download");
-      await page.click("#save");
+      if(width<600)await page.locator("#save").tap();
+      else await page.click("#save");
       const file=await downloading,bytes=await readFile(await file.path());
       const report=await validator.validateBytes(new Uint8Array(bytes));
       assert.equal(report.issues.numErrors,0);

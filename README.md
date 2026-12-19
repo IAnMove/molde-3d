@@ -4,7 +4,7 @@
 
 Molde is a local mesh optimizer written in Rust for dense, often AI-generated 3D models. Drop in a self-contained GLB, choose a quality preset and play the original and the result side by side. The browser edition runs on your device with WebAssembly. There is no account, upload step or remote inference service.
 
-[Open Molde](https://molde.iaen.es/en/) · [Try the animated demo](https://molde.iaen.es/editor/?lang=en&example=mimo) · [Download the beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.1) · [Español](README.es.md)
+[Open Molde](https://molde3d.iaen.es/en/) · [Try the animated demo](https://molde3d.iaen.es/editor/?lang=en&example=mimo) · [Download the beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.2) · [Español](README.es.md)
 
 ![Mimo, the included procedural robot, playing the same animation in both panes of the GLB editor](docs/scenes.png)
 
@@ -12,12 +12,12 @@ Molde is a local mesh optimizer written in Rust for dense, often AI-generated 3D
 
 | What you want to do | Open |
 | --- | --- |
-| Simplify a rigged, animated or static GLB | [GLB editor, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.1/Molde-Scenes.html) |
-| Experiment with static reconstruction, heatmaps and LODs | [Static studio, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.1/Molde-Studio.html) |
-| Use both offline editors, the native GUI and CLI on Windows x64 | [Windows ZIP](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.1/Molde-Windows-x86_64.zip) |
-| Use both offline editors, the native GUI and CLI on Ubuntu x64 | [Ubuntu archive](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.1/Molde-Ubuntu-x86_64.tar.gz) |
+| Simplify a rigged, animated or static GLB | [GLB editor, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Scenes.html) |
+| Experiment with static reconstruction, heatmaps and LODs | [Static studio, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Studio.html) |
+| Use both offline editors, the native GUI and CLI on Windows x64 | [Windows ZIP](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Windows-x86_64.zip) |
+| Use both offline editors, the native GUI and CLI on Ubuntu x64 | [Ubuntu archive](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Ubuntu-x86_64.tar.gz) |
 
-**For animated characters, start with Molde-Scenes.html.** Save it and open it directly in a modern browser with WebGL 2. Try Mimo if you have no GLB handy. Use the language menu for English or Spanish. The file includes the engine, viewer, font, notices and example generator.
+**For animated characters, start with Molde-Scenes.html.** Save it and open it directly in a modern browser with WebGL 2. Try Mimo if you have no GLB handy. The editor follows the browser language on first use and offers an English or Spanish selector. **Download GLB** stays visible above the 3D view on phones, even in expanded mode. The file includes the engine, viewer, font, notices and example generator.
 
 Unpack a desktop archive before opening it. On Windows, run `Molde.exe` for the static studio or `molde-cli.exe --help` for commands. On Ubuntu, run `./molde gui` or `./molde --help`. The native GUI needs a graphical desktop with OpenGL and imports OBJ, STL, PLY, GLB and glTF. Processing also runs on CPU through the CLI. You can set `MOLDE_LANG=es` or `MOLDE_LANG=en` before launch. The interfaces are bilingual. Some low-level diagnostics, source comments and report fields remain in Spanish.
 
@@ -32,7 +32,7 @@ The target is the fraction of triangles to **keep**. Molde can keep more faces, 
 
 ### What the numbers mean
 
-On Iria, the AI-generated guard in the [interactive comparison](https://molde.iaen.es/en/), Balanced reduced **26,893 triangles to 3,296**. The output retained 24 bones and 4 clips. Across 1,237 sampled poses, the maximum measured deviation was 0.6486% of the reference diagonal. The mean silhouette difference at rest was 1.00%. The file shrank from 4,456,208 to 3,595,268 bytes. The demonstration character is not distributed with this project.
+On Iria, the AI-generated guard in the [interactive comparison](https://molde3d.iaen.es/en/), Balanced reduced **26,893 triangles to 3,296**. The output retained 24 bones and 4 clips. Across 1,237 sampled poses, the maximum measured deviation was 0.6486% of the reference diagonal. The mean silhouette difference at rest was 1.00%. The file shrank from 4,456,208 to 3,595,268 bytes. The demonstration character is not distributed with this project.
 
 You can reproduce the separate **Mimo** example without any external models. The release build produced 11,208 → 3,242 triangles with 4 bones and 2 clips on Balanced. The language smoke test reopens the export with the Khronos glTF Validator. These are individual examples. File size, visual difference, elapsed time and runtime frame rate depend on the input and device.
 

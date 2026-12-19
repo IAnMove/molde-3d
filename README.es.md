@@ -4,7 +4,7 @@
 
 Molde es una herramienta local escrita en Rust. Puedes abrir un GLB denso generado con IA, elegir una calidad y comparar la animación original con la optimizada. El editor web utiliza WebAssembly en tu dispositivo. No necesitas una cuenta ni subir el modelo.
 
-[Abrir Molde](https://molde.iaen.es/) · [Probar con Mimo](https://molde.iaen.es/editor/?lang=es&example=mimo) · [Descargar la beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.1) · [English](README.md)
+[Abrir Molde](https://molde3d.iaen.es/) · [Probar con Mimo](https://molde3d.iaen.es/editor/?lang=es&example=mimo) · [Descargar la beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.2) · [English](README.md)
 
 ![Las dos versiones de Mimo se mueven en paralelo en el editor](docs/scenes.png)
 
@@ -12,12 +12,12 @@ Molde es una herramienta local escrita en Rust. Puedes abrir un GLB denso genera
 
 | Uso | Descarga |
 | --- | --- |
-| GLB animados, personajes con esqueleto y objetos estáticos | [Molde-Scenes.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.1/Molde-Scenes.html) |
-| Reconstrucción de objetos rígidos, errores y niveles de detalle | [Molde-Studio.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.1/Molde-Studio.html) |
-| Los dos editores, escritorio y línea de comandos en Windows x64 | [ZIP para Windows](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.1/Molde-Windows-x86_64.zip) |
-| Los dos editores, escritorio y línea de comandos en Ubuntu x64 | [Paquete para Ubuntu](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.1/Molde-Ubuntu-x86_64.tar.gz) |
+| GLB animados, personajes con esqueleto y objetos estáticos | [Molde-Scenes.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Scenes.html) |
+| Reconstrucción de objetos rígidos, errores y niveles de detalle | [Molde-Studio.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Studio.html) |
+| Los dos editores, escritorio y línea de comandos en Windows x64 | [ZIP para Windows](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Windows-x86_64.zip) |
+| Los dos editores, escritorio y línea de comandos en Ubuntu x64 | [Paquete para Ubuntu](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Ubuntu-x86_64.tar.gz) |
 
-**Para un personaje usa Molde-Scenes.html.** Descarga el archivo, ábrelo en un navegador moderno con WebGL 2 y elige Español. Funciona sin conexión. Puedes generar el robot animado Mimo desde la pantalla inicial.
+**Para un personaje usa Molde-Scenes.html.** Descarga el archivo, ábrelo en un navegador moderno con WebGL 2. La primera vez sigue el idioma del navegador. Puedes elegir español o inglés. En el móvil, **Descargar GLB** permanece arriba incluso al ampliar el visor. Funciona sin conexión. Puedes generar el robot animado Mimo desde la pantalla inicial.
 
 Descomprime el paquete de escritorio. En Windows abre `Molde.exe` para el estudio de objetos rígidos o usa `molde-cli.exe --help`. En Ubuntu ejecuta `./molde gui` o `./molde --help`. La interfaz nativa necesita un escritorio gráfico y OpenGL. El procesamiento por consola puede ejecutarse en CPU. Define `MOLDE_LANG=es` o `MOLDE_LANG=en` para elegir idioma al inicio. Algunos diagnósticos internos y campos de informe tienen un único idioma.
 
@@ -32,7 +32,7 @@ El porcentaje objetivo indica cuántos triángulos intentas **conservar**. Los l
 
 ### Un ejemplo real
 
-En Iria, la guardia generada por IA que puedes elegir en el [comparador](https://molde.iaen.es/), Equilibrada pasó de **26.893 a 3.296 triángulos**, con 24 huesos y 4 clips. La desviación máxima observada en 1.237 poses fue del 0,6486 % de la diagonal de referencia. La diferencia media de silueta en reposo fue del 1,00 %. El archivo pasó de 4.456.208 a 3.595.268 bytes. El personaje del vídeo queda fuera de esta distribución.
+En Iria, la guardia generada por IA que puedes elegir en el [comparador](https://molde3d.iaen.es/), Equilibrada pasó de **26.893 a 3.296 triángulos**, con 24 huesos y 4 clips. La desviación máxima observada en 1.237 poses fue del 0,6486 % de la diagonal de referencia. La diferencia media de silueta en reposo fue del 1,00 %. El archivo pasó de 4.456.208 a 3.595.268 bytes. El personaje del vídeo queda fuera de esta distribución.
 
 El ejemplo incluido **Mimo** permite repetir una prueba independiente. En la beta pasó de 11.208 a 3.242 triángulos con 4 huesos y 2 clips en Equilibrada. La prueba de idioma valida la descarga con el validador glTF de Khronos. Los resultados dependen del modelo. Los FPS también dependen de la escena, los materiales y el dispositivo.
 

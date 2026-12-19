@@ -1,6 +1,6 @@
 # Building Molde
 
-If you want to use Molde, start with the [prebuilt downloads](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.1). No developer tools are needed to open the two standalone HTML files. Save a copy of the input and validate exports in the target application.
+If you want to use Molde, start with the [prebuilt downloads](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.2). No developer tools are needed to open the two standalone HTML files. Save a copy of the input and validate exports in the target application.
 
 ## Native
 

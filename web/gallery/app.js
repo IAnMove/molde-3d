@@ -1,7 +1,7 @@
 import {lang,locale,t,setupLanguage,fixed,unitPct,onLanguage} from "../language.js";
 import strings from "./en.json";
 import {createElement,Columns2,LayoutGrid,X,Search,LockKeyhole,PanelLeft,ChevronLeft,ChevronRight,
-  ChartNoAxesColumn,SquareSplitHorizontal,Scan,Rotate3D,Maximize,ChevronsLeftRight,Move,Box,Pause,
+  ChartNoAxesColumn,SquareSplitHorizontal,Scan,Rotate3D,Maximize,Minimize,ChevronsLeftRight,Move,Box,Pause,
   Play,Link2,PersonStanding,Clapperboard,TriangleAlert,Upload,Download} from "lucide";
 import {Pair} from "./pair.js";
 import {mountLocal} from "./local.js";
@@ -10,7 +10,7 @@ import {snapshots} from "./snapshots.js";
 
 setupLanguage(strings);
 const icons={Columns2,LayoutGrid,X,Search,LockKeyhole,PanelLeft,ChevronLeft,ChevronRight,
-  ChartNoAxesColumn,SquareSplitHorizontal,Scan,Rotate3D,Maximize,ChevronsLeftRight,Move,Box,Pause,
+  ChartNoAxesColumn,SquareSplitHorizontal,Scan,Rotate3D,Maximize,Minimize,ChevronsLeftRight,Move,Box,Pause,
   Play,Link2,PersonStanding,Clapperboard,TriangleAlert,Upload,Download};
 const $=id=>document.getElementById(id);
 const icon=name=>createElement(icons[name],{width:17,height:17});
@@ -288,12 +288,13 @@ async function select(row){
     console.error(e);
   }
 }
+let visible=true;
 function tick(now){
   if (batchMode) return;
   requestAnimationFrame(tick);
   const elapsed=Math.max(0,Math.min(.1,(now-last)/1000));
   last=now;
-  if (!ready || grid || document.hidden) return;
+  if (!ready || grid || document.hidden || !visible) return;
   if (pair.controls.autoRotate) pair.controls.update(elapsed);
   if (clip>=0 && playing && !dragging){
     seconds=(seconds+elapsed*Number($("speed").value))%(pair.clips[clip].duration||1);
@@ -308,6 +309,20 @@ function tick(now){
     }
     dirty=false;
   }
+}
+function reflectSize(){
+  const expanded=document.body.classList.contains("wide");
+  const button=$("full");
+  button.title=expanded?t("Restaurar vista"):t("Ampliar comparación");
+  button.setAttribute("aria-label",button.title);
+  button.setAttribute("aria-pressed",String(expanded));
+  button.replaceChildren(icon(expanded?"Minimize":"Maximize"));
+}
+function expand(on){
+  document.body.classList.toggle("wide",on);
+  $("main").scrollTop=0;
+  reflectSize();
+  pair.resize();pair.home();dirty=true;
 }
 function bind(){
   $("catalog").onclick=e=>e.stopPropagation();
@@ -330,10 +345,28 @@ function bind(){
     $("auto").classList.toggle("selected",pair.controls.autoRotate);dirty=true;
   };
   $("home").onclick=()=>{pair.home();dirty=true;};
-  $("full").onclick=()=>{document.body.classList.toggle("wide");pair.resize();pair.home();dirty=true;};
+  // A standalone editor owns its history. When embedded, the host handles Back.
+  const ownHistory=window.top===window&&!!window.__sceneWorker&&/^https?:$/.test(location.protocol);
+  $("full").onclick=()=>{
+    const on=!document.body.classList.contains("wide");
+    if(ownHistory&&on)history.pushState({moldeExpanded:true},"");
+    if(ownHistory&&!on&&history.state?.moldeExpanded)history.back();
+    expand(on);
+  };
+  if(ownHistory)window.addEventListener("popstate",()=>{
+    if(current)expand(!!history.state?.moldeExpanded);
+  });
+  const visibility=new IntersectionObserver(([entry])=>{
+    visible=entry.isIntersecting;
+    if(visible){last=performance.now();dirty=true;}
+  });
+  visibility.observe($("screen"));
   document.addEventListener("keydown",event=>{
     if($("dialog").open || $("importer").open || event.ctrlKey || event.metaKey || event.altKey) return;
-    if(event.key==="Escape") document.body.classList.remove("catalog","wide");
+    if(event.key==="Escape"){
+      document.body.classList.remove("catalog");
+      if(document.body.classList.contains("wide"))$("full").click();
+    }
     if(grid || ["INPUT","SELECT","TEXTAREA"].includes(event.target.tagName)) return;
     if(event.defaultPrevented)return;
     if(!window.__sceneWorker&&event.key==="ArrowLeft") next(-1);
@@ -380,6 +413,7 @@ function heading(totals,title){
 }
 async function add(row){
   document.body.classList.remove("emptyScene");
+  $("main").scrollTop=0;
   const previous=rows.findIndex(r=>r.local);
   row.id=previous<0?rows.length:previous;
   row.label=label(row);
@@ -393,6 +427,7 @@ async function add(row){
 async function start(){
   const offline=!!window.__sceneWorker;
   document.body.classList.toggle("standalone",offline);
+  if(offline)document.querySelector("header nav").append($("save"));
   document.body.classList.toggle("emptyScene",offline);
   manifest=offline?{title:t("Escenas"),rows:[],local:true}:await (await fetch("/manifest.json")).json();
   rows=manifest.rows;
@@ -412,6 +447,7 @@ async function start(){
   mountLocal({available:manifest.local,current:()=>current,add});
   bind();
   onLanguage(()=>{
+    reflectSize();
     fmt=new Intl.NumberFormat(locale,{useGrouping:"always"});
     if(offline)manifest.title=t("Escenas");
     $("project").textContent=manifest.title;

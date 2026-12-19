@@ -46,8 +46,8 @@
         <div class="title"><h1 id="name">Cargando catálogo…</h1><div id="path"></div></div>
         <span class="pill" id="gain"></span>
         <div class="pair"><button title="Anterior (←)" id="prev" aria-label="Anterior"><i data-icon="ChevronLeft"></i></button><button id="next" title="Siguiente (→)" aria-label="Siguiente"><i data-icon="ChevronRight"></i></button></div>
-        <button id="details"><i data-icon="ChartNoAxesColumn"></i><span>Datos</span></button>
-        <button id="save" aria-label="Descargar GLB" title="Descargar GLB" disabled><i data-icon="Download"></i><span>Descargar</span></button>
+        <button id="details" aria-label="Datos" title="Datos"><i data-icon="ChartNoAxesColumn"></i><span>Datos</span></button>
+        <button id="save" aria-label="Descargar GLB" title="Descargar GLB" disabled><i data-icon="Download"></i><span>Descargar GLB</span></button>
       </div>
       <section id="workspace">
         <div class="tools">
@@ -55,7 +55,7 @@
           <div class="pair" id="views"><button class="selected" data-view="side" title="Lado a lado"><i data-icon="Columns2"></i><span>Paralelo</span></button><button data-view="wipe" title="Desliza la línea de separación"><i data-icon="SquareSplitHorizontal"></i><span>Deslizar</span></button></div>
           <div class="spacer"></div><button id="home" title="Recentrar cámara (R)" aria-label="Recentrar cámara"><i data-icon="Scan"></i></button>
           <button id="auto" title="Girar cámara" aria-label="Girar cámara"><i data-icon="Rotate3D"></i></button>
-          <button id="full" title="Ampliar comparación" aria-label="Ampliar comparación"><i data-icon="Maximize"></i></button>
+          <button id="full" aria-pressed="false" title="Ampliar comparación" aria-label="Ampliar comparación"><i data-icon="Maximize"></i></button>
         </div>
         <div id="stage">
           <canvas id="screen" aria-label="Comparador tridimensional con cámaras sincronizadas"></canvas>
