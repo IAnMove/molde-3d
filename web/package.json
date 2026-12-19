@@ -1,0 +1,24 @@
+{
+  "name": "molde-local",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node serve.mjs",
+    "test:languages": "node tests/languages.mjs",
+    "test": "node tests/serve.mjs && node tests/browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.6",
+    "fflate": "0.8.2",
+    "lucide": "^0.552.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "playwright-core": "^1.55.0"
+  }
+}

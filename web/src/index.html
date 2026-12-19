@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14191f">
+  <meta name="color-scheme" content="dark">
+  <title>Molde · Optimización 3D local</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1 30 9 16 17 2 9Z M2 12 14.5 19 14.5 31 2 24Z M30 12 17.5 19 17.5 31 30 24Z' fill='%235fe1bd'/%3E%3C/svg%3E">
+  <style>/*STYLES*/</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#86f1d4" fill-rule="evenodd" d="M18 1 34 10 18 19 2 10Z M18 6 11 10 18 14 25 10Z"/><path fill="#49d8b8" d="M2 13 16.5 21 16.5 35 2 27Z"/><path fill="#2aab94" d="M34 13 19.5 21 19.5 35 34 27Z"/></svg>
+      Molde <span class="web">WEB</span>
+    </div>
+    <div class="filename"><i data-icon="box"></i><strong id="name">Preparando el visor</strong></div>
+    <div class="actions">
+      <div class="privacy" title="El modelo se procesa en tu equipo"><i data-icon="shield-check"></i> En tu dispositivo</div>
+      <select data-language aria-label="Idioma" title="Idioma"><option value="en" lang="en">EN</option><option value="es" lang="es">ES</option></select>
+      <button id="examples" class="ghost" title="Ejemplos" aria-label="Ejemplos" aria-haspopup="menu"><i data-icon="layers"></i><span>Ejemplos</span></button>
+      <button id="open" class="secondary" title="Abrir un GLB local"><i data-icon="folder-open"></i><span>Importar<span class="wide"> GLB</span></span></button>
+      <input id="file" type="file" accept=".glb,model/gltf-binary" hidden>
+      <button id="export" class="accent" disabled aria-label="Exportar" aria-haspopup="menu"><i data-icon="download"></i><span>Exportar</span><i data-icon="chevron-down"></i></button>
+    </div>
+  </header>
+  <main>
+    <section class="workspace" aria-label="Comparación tridimensional">
+      <nav>
+        <div id="modes" role="group" aria-label="Modo de visualización">
+          <button data-mode="0" aria-pressed="true" title="Sólido"><i data-icon="box"></i><span>Sólido</span></button>
+          <button data-mode="1" title="Textura"><i data-icon="globe"></i><span>Textura</span></button>
+          <button data-mode="2" title="Alambre"><i data-icon="boxes"></i><span>Alambre</span></button>
+          <button data-mode="3" title="Error geométrico"><i data-icon="thermometer"></i><span>Error</span></button>
+          <button data-mode="4" title="Regiones planas"><i data-icon="blocks"></i><span>Regiones</span></button>
+        </div>
+        <div class="view-actions">
+          <button id="sync" aria-pressed="true" title="Sincronizar cámaras" aria-label="Sincronizar cámaras"><i data-icon="link"></i><span>Sincronizadas</span></button>
+          <b class="divider"></b>
+          <button id="grid" aria-pressed="true" title="Mostrar rejilla" aria-label="Rejilla"><i data-icon="grid"></i></button>
+          <button id="reset" title="Encuadrar (F)" aria-label="Encuadrar"><i data-icon="scan"></i></button>
+          <button id="orient" title="Orientación" aria-label="Orientación" aria-haspopup="menu"><i data-icon="camera"></i></button>
+        </div>
+      </nav>
+      <div id="stage">
+        <article class="pane" id="left">
+          <div class="lens" tabindex="0" aria-label="Visor del original"></div>
+          <div class="stamp"><h2><i></i>Original</h2><span id="source-tris"></span><small></small></div>
+          <button class="expand" title="Ampliar original" aria-label="Ampliar original"><i data-icon="maximize"></i></button>
+          <div class="pane-label" id="label-left">Referencia</div>
+        </article>
+        <article class="pane" id="right">
+          <div class="lens" tabindex="0" aria-label="Visor del resultado"></div>
+          <div class="stamp"><h2><i></i>Resultado</h2><span id="result-tris"></span><small></small></div>
+          <div class="reduction" hidden></div>
+          <button class="expand" title="Ampliar resultado" aria-label="Ampliar resultado"><i data-icon="maximize"></i></button>
+          <div class="pane-label" id="label-right"></div>
+          <p class="empty" hidden><i data-icon="boxes"></i>Elige la calidad y pulsa Reconstruir.</p>
+        </article>
+        <div id="scale" hidden>0 <div></div><span></span></div>
+        <div id="busy" role="status"><i class="spin"></i><span>Iniciando motor Rust</span><button id="cancel" aria-label="Cancelar proceso" title="Cancelar" hidden><i data-icon="x"></i></button></div>
+      </div>
+    </section>
+    <aside id="panel">
+      <div class="heading"><h2><i data-icon="sliders"></i> Reconstrucción</h2>
+        <button id="gear" title="Ajustes de calidad y medición" aria-label="Ajustes"><i data-icon="settings"></i></button></div>
+      <fieldset id="parameters" disabled>
+        <label for="method">Método</label>
+        <select id="method" aria-describedby="hint"></select>
+        <p id="hint"></p>
+        <div class="quality-caption"><span>Calidad</span><output id="atlas-info"></output></div>
+        <div id="presets" role="group" aria-label="Perfiles de calidad"></div>
+        <div id="sliders"></div>
+        <label class="switch-row" title="Prueba varios presupuestos. Ajusta la silueta y las normales en Ajustes."><span>Buscar menos caras</span><input id="optimize" type="checkbox" role="switch"></label>
+        <label class="switch-row"><span id="compare-label">Comparar con QEM</span><input id="compare" type="checkbox" checked role="switch"></label>
+        <button class="accent" id="run"><i data-icon="play"></i> <span>Reconstruir</span></button>
+        <div id="timing"></div>
+      </fieldset>
+      <section id="analysis"><h3>Análisis del original</h3><dl></dl></section>
+    </aside>
+    <section id="compare-panel">
+      <div class="heading">
+        <h2><i data-icon="chart"></i> Comparativa</h2><span id="matched"></span>
+        <button id="details" class="secondary" disabled><i data-icon="info"></i> Ver informe</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Modelo</th><th>Triángulos</th><th title="Vértices geométricos">Vértices</th><th title="Máximo aproximado, en porcentaje de la diagonal">Hausdorff</th><th>Chamfer</th><th title="Pérdida media de silueta">Silueta</th><th title="Ángulo medio entre normales geométricas">Normales</th><th>GLB</th></tr></thead>
+          <tbody id="results"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span id="state" role="status">Abriendo el taller…</span>
+    <span id="engine"></span>
+    <span class="shortcuts">Arrastrar · Orbitar　 Mayús + arrastrar · Desplazar　 Rueda · Zoom　 F · Encuadrar</span>
+  </footer>
+  <div id="drop" hidden><i data-icon="folder-open"></i>Suelta el GLB para abrirlo</div>
+  <div id="menu" role="menu" hidden></div>
+  <dialog id="settings">
+    <div class="heading"><h2>Comparación y calidad</h2><button class="close" aria-label="Cerrar"><i data-icon="x"></i></button></div>
+    <label>Método de referencia<select id="against"></select></label>
+    <label>UV y materiales<select id="atlas">
+      <option value="0">Conservar o reproyectar</option>
+      <option value="512">Hornear atlas · 512 px</option>
+      <option value="1024">Hornear atlas · 1024 px</option>
+      <option value="2048">Hornear atlas · 2048 px</option>
+      <option value="4096">Hornear atlas · 4096 px</option>
+    </select></label>
+    <p>Un atlas reemplaza las UV de la salida y hornea color, normales y metal/rugosidad. Los dos métodos usan la misma resolución.</p>
+    <details id="constraints">
+      <summary>Objetivos de búsqueda y verificación del GLB</summary>
+      <p>Explora varios presupuestos y conserva el menor que cumple los objetivos de geometría, silueta y normales. El color y el sombreado se miden al final. No garantiza el mínimo global.</p>
+      <label class="switch-row">Pérdida media de silueta (%)<input type="number" id="max-silhouette" min="0" max="100" step="0.01" value="1"></label>
+      <label class="switch-row">Error medio de normales (°)<input type="number" id="max-normal" min="0" max="180" step="0.1" value="15"></label>
+      <label>Rondas de búsqueda<select id="rounds"><option>4</option><option selected>6</option><option>9</option><option>12</option></select></label>
+      <label class="switch-row">Contrastar ajustes de QEM controlado<input id="alternate" type="checkbox" role="switch"></label>
+      <p>En sólidos limpios compara el ajuste con y sin redistribución. Si eliges poda, contrasta cada resultado con la malla anterior a la poda. Requiere más tiempo.</p>
+    </details>
+    <label>Muestras de superficie por sentido<select id="samples">
+      <option value="4096">4.096 · Vista previa</option><option value="16384" selected>16.384 · Estándar</option>
+      <option value="65536">65.536 · Alto</option>
+      <option value="185317">185.317 · Denso</option>
+    </select></label>
+    <label>Resolución de las nueve siluetas<select id="resolution"><option>128</option><option selected>256</option><option>512</option><option>1024</option></select></label>
+    <label class="switch-row">Acotar el error continuo<input id="bound" type="checkbox" role="switch"></label>
+    <p>Explora hasta 1.500.000 celdas. La verificación puede quedar sin resolver. Sin ella se comunica el máximo observado por muestreo.</p>
+    <!--NOTICES-->
+    <button class="accent close">Aplicar al reconstruir</button>
+  </dialog>
+  <dialog id="report">
+    <div class="heading"><h2>Informe de geometría</h2><button class="close" aria-label="Cerrar"><i data-icon="x"></i></button></div>
+    <div id="verify-panel" hidden>
+      <button class="accent" id="verify"><i data-icon="shield-check"></i> Verificar GLB</button>
+      <p id="verify-note"></p>
+    </div>
+    <div id="report-body"></div><button class="secondary" id="json"><i data-icon="download"></i> Guardar JSON</button>
+  </dialog>
+  <dialog id="message"><div class="heading"><h2>Molde</h2><button class="close" aria-label="Cerrar"><i data-icon="x"></i></button></div>
+    <p id="message-text"></p><button class="accent close">Entendido</button></dialog>
+  <noscript>Activa JavaScript y WebAssembly para usar el taller en este dispositivo.</noscript>
+  <!--APP-->
+</body>
+</html>
