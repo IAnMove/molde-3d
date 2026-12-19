@@ -4,7 +4,7 @@
 
 Molde es una herramienta local escrita en Rust. Puedes abrir un GLB denso generado con IA, elegir una calidad y comparar la animación original con la optimizada. El editor web utiliza WebAssembly en tu dispositivo. No necesitas una cuenta ni subir el modelo.
 
-[Abrir Molde](https://molde3d.iaen.es/) · [Probar con Mimo](https://molde3d.iaen.es/editor/?lang=es&example=mimo) · [Descargar la beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.2) · [English](README.md)
+[Abrir Molde](https://molde3d.iaen.es/) · [Probar con Mimo](https://molde3d.iaen.es/editor/?lang=es&example=mimo) · [Descargar la beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.3) · [English](README.md)
 
 ![Las dos versiones de Mimo se mueven en paralelo en el editor](docs/scenes.png)
 
@@ -12,12 +12,14 @@ Molde es una herramienta local escrita en Rust. Puedes abrir un GLB denso genera
 
 | Uso | Descarga |
 | --- | --- |
-| GLB animados, personajes con esqueleto y objetos estáticos | [Molde-Scenes.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Scenes.html) |
-| Reconstrucción de objetos rígidos, errores y niveles de detalle | [Molde-Studio.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Studio.html) |
-| Los dos editores, escritorio y línea de comandos en Windows x64 | [ZIP para Windows](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Windows-x86_64.zip) |
-| Los dos editores, escritorio y línea de comandos en Ubuntu x64 | [Paquete para Ubuntu](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Ubuntu-x86_64.tar.gz) |
+| GLB animados, personajes con esqueleto y objetos estáticos | [Molde-Scenes.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Scenes.html) |
+| Reconstrucción de objetos rígidos, errores y niveles de detalle | [Molde-Studio.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Studio.html) |
+| Los dos editores, escritorio y línea de comandos en Windows x64 | [ZIP para Windows](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Windows-x86_64.zip) |
+| Los dos editores, escritorio y línea de comandos en Ubuntu x64 | [Paquete para Ubuntu](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Ubuntu-x86_64.tar.gz) |
 
 **Para un personaje usa Molde-Scenes.html.** Descarga el archivo, ábrelo en un navegador moderno con WebGL 2. La primera vez sigue el idioma del navegador. Puedes elegir español o inglés. En el móvil, **Descargar GLB** permanece arriba incluso al ampliar el visor. Funciona sin conexión. Puedes generar el robot animado Mimo desde la pantalla inicial.
+
+**Recupera tu último GLB.** Por defecto, el editor web guarda en este navegador una sola salida verificada y sus mediciones. Después de recargar, busca **Último resultado** en la portada o en el editor para descargarlo, verlo en 3D o borrar la copia. El original solo se mantiene en la comparación abierta. Procesar otro archivo con éxito sustituye la salida guardada. Puedes desmarcar **Guardar el último GLB optimizado en este navegador** antes de procesar. En el HTML descargado, el guardado es opcional y depende de la compatibilidad del navegador con archivos locales. Conserva tus propias descargas, sobre todo en modo privado o en equipos compartidos. Cambiar de sitio o navegador, borrar los datos del sitio o quedarse sin espacio puede impedir la recuperación.
 
 Descomprime el paquete de escritorio. En Windows abre `Molde.exe` para el estudio de objetos rígidos o usa `molde-cli.exe --help`. En Ubuntu ejecuta `./molde gui` o `./molde --help`. La interfaz nativa necesita un escritorio gráfico y OpenGL. El procesamiento por consola puede ejecutarse en CPU. Define `MOLDE_LANG=es` o `MOLDE_LANG=en` para elegir idioma al inicio. Algunos diagnósticos internos y campos de informe tienen un único idioma.
 

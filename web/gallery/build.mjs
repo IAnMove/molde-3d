@@ -14,7 +14,7 @@ async function bundle(name){
 }
 const [app,worker,wasm,page,css,local,font,credits]=await Promise.all([
   bundle("app.js"),bundle("reduce.js"),readFile(join(here,"../pkg/molde_web_bg.wasm")),
-  file("index.html"),file("ui.css"),file("local.css"),
+  file("index.html"),file("ui.css"),Promise.all([file("local.css"),file("recovery.css")]).then(css=>css.join("\n")),
   readFile(join(here,"../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2")),
   readFile(join(dest,"LICENCIAS.txt"),"utf8").catch(()=>"")
 ]);

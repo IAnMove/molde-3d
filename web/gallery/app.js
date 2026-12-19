@@ -5,6 +5,7 @@ import {createElement,Columns2,LayoutGrid,X,Search,LockKeyhole,PanelLeft,Chevron
   Play,Link2,PersonStanding,Clapperboard,TriangleAlert,Upload,Download} from "lucide";
 import {Pair} from "./pair.js";
 import {mountLocal} from "./local.js";
+import {mountLatest} from "./recovery.js";
 import {measure} from "./measure.js";
 import {snapshots} from "./snapshots.js";
 
@@ -215,7 +216,8 @@ function report(){
       entry(t("Error máximo de las poses"),pct(audit.max_pct,4));
       entry(t("Poses fuera del margen"),nf(audit.exceeded));
       if(audit.points)entry(t("Puntos comprobados"),nf(audit.points));
-      if(r.motion_checks?.length>1)entry(t("Pasadas desde el original"),nf(r.motion_checks.length));
+      const passes=r.motion_checks?.length??r.motionPasses;
+      if(passes>1)entry(t("Pasadas desde el original"),nf(passes));
     }else if(r.local)note(t("Solo se han usado las poses de control. Activa la verificación de claves para ampliar el muestreo."));
     note(r.clips.map(c=>c.name).join(" · "));
   }
@@ -250,6 +252,9 @@ function setClip(i){
 }
 async function select(row){
   current=row;
+  const restored=!!row.restored;
+  document.body.classList.toggle("restored",restored);
+  $("screen").setAttribute("aria-label",t(restored?"Vista 3D del resultado guardado":"Comparador tridimensional con cámaras sincronizadas"));
   $("save").disabled=true;
   const token=++request;
   document.body.classList.remove("catalog");
@@ -283,6 +288,8 @@ async function select(row){
     dirty=true;
   }catch(e){
     if (token!==request) return;
+    // Failure to display a valid export must not block its download.
+    $("save").disabled=!row.local?.result;
     $("message").textContent=e.message;
     $("message").hidden=false;
     console.error(e);
@@ -454,6 +461,7 @@ async function start(){
     document.title=manifest.title+" · Molde";
     filter();
     if(current){
+      if(current.restored)$("screen").setAttribute("aria-label",t("Vista 3D del resultado guardado"));
       header(current);
       updatePlay();
       if($("dialog").open)report();
@@ -494,4 +502,16 @@ async function start(){
   if (!offline&&params.get("vista")==="galeria") showGallery(true);
   window.testReady=true;
 }
-start().catch(e=>{console.error(e);$("fatal").hidden=false;$("fatal").textContent=t("No se ha podido abrir el comparador. ")+e.message;});
+start().catch(e=>{
+  console.error(e);
+  const fatal=$("fatal");
+  fatal.hidden=false;
+  fatal.textContent=t("No se ha podido abrir el comparador. ")+e.message;
+  // A device can lose graphics support after the reduction. Keep a direct
+  // download available on the editor URL even when WebGL will not start.
+  if(window.__sceneWorker&&!$("importer").open){
+    const recovery=$("lastResult");
+    fatal.append(recovery);
+    mountLatest(recovery).refresh();
+  }
+});

@@ -1,5 +1,5 @@
 import {t,fixed,onLanguage,engineMessage} from "../language.js";
-// Se mantiene solo el último par importado en la memoria de esta pestaña.
+import {mountLatest,saveLatest,outputName} from "./recovery.js";
 import {makeExample} from "./example.js";
 const $=id=>document.getElementById(id);
 const profiles={
@@ -36,7 +36,7 @@ function prepareRow(file,source,result,data){
 function download(row){
   const url=row.local ? URL.createObjectURL(new Blob([row.local.result],{type:"model/gltf-binary"})) : "/result/"+row.id;
   const a=document.createElement("a");
-  a.download=row.file.split("/").pop().replace(/\.glb$/i,"")+"-molde.glb";
+  a.download=outputName(row.file);
   a.href=url;
   a.click();
   if(row.local) setTimeout(()=>URL.revokeObjectURL(url),30_000);
@@ -47,7 +47,78 @@ export function mountLocal({available,current,add}){
   if(!available)return;
   $("open").hidden=false;
   const dialog=$("importer"),status=$("convertStatus"),choose=$("sceneFile");
-  let file=null,worker=null,token=0;
+  let file=null,worker=null,token=0,example=false,saving=false;
+  const remember=$("rememberOutput"), notice=$("saveState");
+  const preference="molde.rememberOutput";
+  const storedInWeb=/^https?:$/.test(location.protocol);
+  let state="";
+  function showState(text,warning=false){
+    state=text;
+    notice.textContent=t(text);
+    notice.hidden=!state;
+    notice.classList.toggle("warning",warning);
+  }
+  // file: storage is browser-dependent. The downloaded HTML remains usable
+  // offline and opts into persistence only when explicitly requested.
+  remember.checked=storedInWeb;
+  try{
+    const choice=localStorage.getItem(preference);
+    if(choice!==null)remember.checked=choice==="yes";
+  }catch{/* No access to preferences. */}
+  remember.onchange=()=>{
+    try{localStorage.setItem(preference,remember.checked?"yes":"no");}catch{/* This tab only. */}
+  };
+  const last=mountLatest($("lastResult"),{
+    preview:restore,
+    onChange(entry){
+      const id=document.body.dataset.savedResult;
+      if(id&&id!==entry?.id){
+        delete document.body.dataset.savedResult;
+        showState("Solo en esta pestaña. Descarga el GLB antes de recargar.",true);
+      }
+    }
+  });
+  async function restore(entry){
+    if(worker||saving)return;
+    const id=++token;
+    try{
+      const result=await entry.glb.arrayBuffer();
+      if(id!==token)return;
+      // Only load the output. The original is intentionally absent after reload.
+      const row={...entry.summary,local:{result},restored:true,thumb:false};
+      file=null;example=false;showFile();$("convert").disabled=true;
+      document.body.dataset.savedResult=entry.id;
+      showState("Vista 3D del resultado guardado");
+      message("");dialog.close();
+      await add(row);
+    }catch{
+      if(id===token)message("No se pudo abrir la copia. Puedes descargar el GLB o elegir otro archivo.",true);
+    }
+  }
+  async function rememberResult(row,isExample){
+    delete document.body.dataset.savedResult;
+    if(!remember.checked){
+      showState("Solo en esta pestaña. Descarga el GLB antes de recargar.",true);
+      return;
+    }
+    // Commit before allocating the WebGL comparison. Even if the viewer
+    // exhausts graphics memory, the download survives a page reload.
+    saving=true;
+    clearInterval(interval);
+    worker.terminate();
+    $("cancelWork").hidden=true;
+    message("Guardando el resultado en este navegador…");
+    try{
+      const entry=await saveLatest(row,isExample);
+      if(entry){
+        last.publish(entry);
+        document.body.dataset.savedResult=entry.id;
+        showState("Copia guardada en este navegador");
+      }else showState("La demo no ha reemplazado tu último GLB.");
+    }catch{
+      showState("No se pudo guardar una copia en este navegador. Descarga el GLB antes de recargar.",true);
+    }finally{saving=false;}
+  }
   let interval=null,started=0,attempt=1,phase="",lastProgress="",lastStatus="";
   function showStage(){
     const time=Math.floor((performance.now()-started)/1000);
@@ -98,8 +169,10 @@ export function mountLocal({available,current,add}){
     status.textContent=engineMessage(text);
     status.classList.toggle("error",error);
   }
-  function load(selected){
+  function load(selected,builtIn=false){
     if(!selected)return;
+    ++token;
+    example=builtIn;
     const valid=/\.glb$/i.test(selected.name)&&selected.size>=20;
     file=valid?selected:null;
     showFile();
@@ -111,8 +184,9 @@ export function mountLocal({available,current,add}){
     $("chosenSize").textContent=file?fixed(file.size/1e6)+t(" MB · Cambiar archivo"):t("GLB 2.0 con sus recursos integrados");
   }
   onLanguage(()=>{
-    showTip();showFile();
-    if(worker&&lastProgress)progress(lastProgress);
+    showTip();showFile();last.render();
+    notice.textContent=t(state);
+    if(worker&&!saving&&lastProgress)progress(lastProgress);
     else status.textContent=engineMessage(lastStatus);
   });
   function open(){
@@ -123,13 +197,14 @@ export function mountLocal({available,current,add}){
   $("dismiss").onclick=()=>dialog.close();
   dialog.addEventListener("cancel",e=>{
     if(worker||!current())e.preventDefault();
+    if(saving)return;
     if(worker){stop();message("Proceso cancelado.");}
   });
-  $("cancelWork").onclick=()=>{stop();message("Proceso cancelado.");};
+  $("cancelWork").onclick=()=>{if(!saving){stop();message("Proceso cancelado.");}};
   choose.onchange=()=>{load(choose.files[0]);choose.value="";};
   $("tryExample").onclick=()=>{
     if(worker)return;
-    try{load(makeExample());$("sceneForm").requestSubmit();}
+    try{load(makeExample(),true);$("sceneForm").requestSubmit();}
     catch(error){fail(error);}
   };
   window.addEventListener("dragover",e=>{
@@ -149,7 +224,7 @@ export function mountLocal({available,current,add}){
     e.preventDefault();
     if(!file||worker)return;
     const id=++token;
-    const input=file;
+    const input=file,isExample=example;
     try{
       const options=settings();
       started=performance.now();attempt=1;lastProgress="";
@@ -182,6 +257,7 @@ export function mountLocal({available,current,add}){
         }
         try{
           const row=prepareRow(input,source,data.output,data.report);
+          await rememberResult(row,isExample);
           stop();message("");dialog.close();
           await add(row);
         }catch(error){fail(error);}
@@ -192,9 +268,25 @@ export function mountLocal({available,current,add}){
       if(id===token) fail(err);
     }
   };
+  if(!current()&&window.__sceneWorker)open();
+  const initial=last.refresh();
   if(!current()&&window.__sceneWorker){
-    open();
-    const params=new URLSearchParams(location.search);
-    if((params.get("example")??params.get("ejemplo"))==="mimo")$("tryExample").click();
+    const url=new URL(location.href);
+    const requested=url.hash.match(/^#result-([0-9-]+)$/)?.[1];
+    const demo=(url.searchParams.get("example")??url.searchParams.get("ejemplo"))==="mimo";
+    if((requested||demo)&&storedInWeb&&window.top===window){
+      // A reload should offer the saved download without automatically
+      // computing the demo again or re-entering an inaccessible viewer.
+      url.hash="";
+      url.searchParams.delete("example");url.searchParams.delete("ejemplo");
+      history.replaceState(null,"",url);
+    }
+    if(requested){
+      initial.then(entry=>{
+        if(file||current()||worker)return;
+        if(entry?.id===requested)restore(entry);
+        else message("No se encontró el resultado en este navegador.",true);
+      });
+    }else if(demo)$("tryExample").click();
   }
 }

@@ -49,6 +49,7 @@
         <button id="details" aria-label="Datos" title="Datos"><i data-icon="ChartNoAxesColumn"></i><span>Datos</span></button>
         <button id="save" aria-label="Descargar GLB" title="Descargar GLB" disabled><i data-icon="Download"></i><span>Descargar GLB</span></button>
       </div>
+      <div id="saveState" hidden role="status"></div>
       <section id="workspace">
         <div class="tools">
           <div class="pair" id="materials"><button class="selected" data-mat="textured">Textura</button><button data-mat="solid">Sólido</button><button data-mat="wire">Malla</button></div>
@@ -86,6 +87,7 @@
     <form id="sceneForm">
       <div class="row heading"><h2 id="openHeading">Reducir un GLB</h2><select data-language aria-label="Idioma" title="Idioma"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option></select><button type="button" id="dismiss" aria-label="Cerrar"><i data-icon="X"></i></button></div>
       <p>Molde trabaja en este navegador. Tu archivo se queda en el dispositivo y descargas una copia optimizada.</p>
+      <section id="lastResult" aria-label="Último resultado local" hidden></section>
       <fieldset id="fields">
         <label id="dropZone"><i data-icon="Upload"></i><strong id="chosenName">Selecciona o arrastra un GLB</strong>
           <span id="chosenSize">GLB 2.0 con sus recursos integrados</span>
@@ -128,6 +130,7 @@
         <p id="mendNote">Experimental. Puede cerrar ranuras pequeñas. Examina el resultado antes de usarlo.</p>
         </div>
         </details>
+        <label class="switch remember"><input type="checkbox" id="rememberOutput"/>Guardar el último GLB optimizado en este navegador</label>
       </fieldset>
       <div id="convertStatus" role="status" aria-live="polite"></div>
       <div class="actions">

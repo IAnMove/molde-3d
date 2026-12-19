@@ -4,7 +4,7 @@
 
 Molde is a local mesh optimizer written in Rust for dense, often AI-generated 3D models. Drop in a self-contained GLB, choose a quality preset and play the original and the result side by side. The browser edition runs on your device with WebAssembly. There is no account, upload step or remote inference service.
 
-[Open Molde](https://molde3d.iaen.es/en/) · [Try the animated demo](https://molde3d.iaen.es/editor/?lang=en&example=mimo) · [Download the beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.2) · [Español](README.es.md)
+[Open Molde](https://molde3d.iaen.es/en/) · [Try the animated demo](https://molde3d.iaen.es/editor/?lang=en&example=mimo) · [Download the beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.3) · [Español](README.es.md)
 
 ![Mimo, the included procedural robot, playing the same animation in both panes of the GLB editor](docs/scenes.png)
 
@@ -12,12 +12,14 @@ Molde is a local mesh optimizer written in Rust for dense, often AI-generated 3D
 
 | What you want to do | Open |
 | --- | --- |
-| Simplify a rigged, animated or static GLB | [GLB editor, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Scenes.html) |
-| Experiment with static reconstruction, heatmaps and LODs | [Static studio, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Studio.html) |
-| Use both offline editors, the native GUI and CLI on Windows x64 | [Windows ZIP](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Windows-x86_64.zip) |
-| Use both offline editors, the native GUI and CLI on Ubuntu x64 | [Ubuntu archive](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.2/Molde-Ubuntu-x86_64.tar.gz) |
+| Simplify a rigged, animated or static GLB | [GLB editor, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Scenes.html) |
+| Experiment with static reconstruction, heatmaps and LODs | [Static studio, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Studio.html) |
+| Use both offline editors, the native GUI and CLI on Windows x64 | [Windows ZIP](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Windows-x86_64.zip) |
+| Use both offline editors, the native GUI and CLI on Ubuntu x64 | [Ubuntu archive](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Ubuntu-x86_64.tar.gz) |
 
 **For animated characters, start with Molde-Scenes.html.** Save it and open it directly in a modern browser with WebGL 2. Try Mimo if you have no GLB handy. The editor follows the browser language on first use and offers an English or Spanish selector. **Download GLB** stays visible above the 3D view on phones, even in expanded mode. The file includes the engine, viewer, font, notices and example generator.
+
+**Recover your last GLB.** The web editor saves one verified output and its measurements in this browser by default. After a reload, use **Last result** on the homepage or in the editor to download it directly, view it in 3D or delete it. The original stays in the live comparison only. Processing another file replaces the saved output on success. You can uncheck **Remember the last optimized GLB in this browser** before processing. In the downloaded HTML, saving is opt-in and depends on browser support for local files. Keep your own downloads, especially in private browsing or on shared devices. Changing site or browser, clearing site data or running low on storage can make a saved copy unavailable.
 
 Unpack a desktop archive before opening it. On Windows, run `Molde.exe` for the static studio or `molde-cli.exe --help` for commands. On Ubuntu, run `./molde gui` or `./molde --help`. The native GUI needs a graphical desktop with OpenGL and imports OBJ, STL, PLY, GLB and glTF. Processing also runs on CPU through the CLI. You can set `MOLDE_LANG=es` or `MOLDE_LANG=en` before launch. The interfaces are bilingual. Some low-level diagnostics, source comments and report fields remain in Spanish.
 

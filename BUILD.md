@@ -1,6 +1,6 @@
 # Building Molde
 
-If you want to use Molde, start with the [prebuilt downloads](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.2). No developer tools are needed to open the two standalone HTML files. Save a copy of the input and validate exports in the target application.
+If you want to use Molde, start with the [prebuilt downloads](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.3). No developer tools are needed to open the two standalone HTML files. Save a copy of the input and validate exports in the target application.
 
 ## Native
 
@@ -63,9 +63,12 @@ export MOLDE_CHROMIUM=/usr/bin/chromium
 export CHROME="$MOLDE_CHROMIUM"
 npm --prefix web test
 npm --prefix web run test:languages
+node web/tests/recovery.mjs
 # Optional round trip for a supported GLB you provide
 node web/tests/scene-web.mjs --isolated --quick --input ./character.glb --output ./out/roundtrip
 ```
+
+The recovery test serves the editor on a loopback origin. It checks byte-for-byte export after reload, playback of both clips, a second tab, user deletion, opting out and storage failures.
 
 The language test uses procedural inputs, checks the English and Spanish UIs at desktop and mobile widths, verifies the retained settings and playback position, and validates the exported GLB offline. See [the evaluation notes](docs/METHODS.md) for what a successful test establishes.
 

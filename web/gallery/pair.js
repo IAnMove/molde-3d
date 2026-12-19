@@ -123,7 +123,8 @@ export class Pair {
     this.row=row;
     const request=new AbortController();
     this.cancel=request;
-    const parts=await Promise.allSettled(["source","result"].map(k=>read(row,k,request.signal)));
+    const types=row.restored?["result"]:["source","result"];
+    const parts=await Promise.allSettled(types.map(k=>read(row,k,request.signal)));
     const ready=parts.map(part=>part.status==="fulfilled"?stage(part.value,this.environment.texture,row):null);
     if (request.signal.aborted || ready.some(s=>!s)) {
       ready.forEach(p=>p?.cleanup());
@@ -159,7 +160,7 @@ export class Pair {
     const depth=Math.abs(z*Math.cos(a))+Math.abs(x*Math.sin(a));
     const height=y*Math.cos(b)+depth*Math.sin(b);
     // En vistas paralelas estrechas deja sitio para un brazo extendido al reproducir.
-    const extra=this.row.skins&&this.aspect<.70?1.38:1;
+    const extra=this.row.skins ? (this.aspect<.70 ? 1.38 : this.row.restored ? 1.28 : 1) : 1;
     const d=Math.max(width*extra/this.aspect,height)*.58 / Math.tan(this.cam.fov*Math.PI/360)+depth*.39;
     this.orient(a,b,d);
     this.controls.update();
@@ -171,7 +172,7 @@ export class Pair {
     this.cam.updateMatrixWorld();
   }
   sizeTo(w,h){
-    const aspect=(this.mode==="side"?w/2:w)/h;
+    const aspect=(this.mode==="side"&&!this.row?.restored?w/2:w)/h;
     this.aspect=aspect;
     this.cam.aspect=aspect;
     this.cam.updateProjectionMatrix();
@@ -185,8 +186,9 @@ export class Pair {
   }
   draw(){
     const r=this.renderer,w=this.canvas.width,h=this.canvas.height;
-    const separate=this.mode==="side";
-    const line=separate?w/2:Math.round(w*this.split);
+    const single=this.row?.restored;
+    const separate=!single&&this.mode==="side";
+    const line=single?w:separate?w/2:Math.round(w*this.split);
     r.setScissorTest(false);
     r.clear();
     r.setScissorTest(true);

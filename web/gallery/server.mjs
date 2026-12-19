@@ -58,7 +58,7 @@ const js=await build({entryPoints:[join(here,"app.js")],platform:"browser",forma
   bundle:true,write:false,minify:true,legalComments:"inline"});
 add("/app.js","application/javascript; charset=utf-8",js.outputFiles[0].contents);
 add("/","text/html; charset=utf-8",await readFile(join(here,"index.html")));
-add("/ui.css","text/css",Buffer.concat(await Promise.all(["ui.css","local.css"].map(name=>readFile(join(here,name))))));
+add("/ui.css","text/css",Buffer.concat(await Promise.all(["ui.css","local.css","recovery.css"].map(name=>readFile(join(here,name))))));
 add("/font.woff2","font/woff2",await readFile(join(here,"../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2")));
 add("/manifest.json","application/json",manifest);
 if(wasm){

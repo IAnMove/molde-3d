@@ -65,7 +65,7 @@ body.standalone #main{width:100%;max-width:1680px;margin-inline:auto;align-self:
 
 #sceneForm .heading{gap:8px;align-items:center}
 #openHeading{flex:1}
-#sceneForm .heading [data-language]{width:105px;font-size:13px;flex-shrink:0;min-height:33px;padding-left:9px}
+#sceneForm .heading [data-language]{width:105px;font-size:13px;flex:0 0 auto;min-height:33px;padding-left:9px}
 nav [data-language]{min-height:32px;padding:0 6px;font-size:12px}
 @media(max-width:540px){nav [data-language]{padding:0 2px}#openHeading{font-size:18px}}
 @media(max-width:390px){#sceneForm .heading{gap:4px}#openHeading{font-size:16px}#sceneForm .heading [data-language]{width:95px;font-size:12px}
@@ -136,4 +136,29 @@ nav [data-language]{min-height:32px;padding:0 6px;font-size:12px}
   .standalone #workspace{min-height:230px}
   .standalone #top{min-height:46px;padding:4px 0}
   .standalone .tools,.standalone .player{min-height:44px;padding-block:4px}
+}
+
+/* The saved GLB has no input mesh. Always show it as one full-width view. */
+#sceneForm{grid-template-columns:minmax(0,1fr)}
+.standalone #fatal{inset:0;max-width:530px;width:95vw;height:fit-content;max-height:92dvh;margin:auto;overflow:auto;padding:17px}
+#fatal #lastResult{margin-top:16px}
+#sceneForm .remember{color:#c4d9d4;font-size:13px;font-weight:600;cursor:pointer;min-height:28px}
+#importer.busy #lastResult,.restored #views,.restored #divider,.restored .tag.before{display:none}
+.restored #stage{background-size:100% 100%}
+.restored .tag.after{right:auto;left:12px}
+#saveState{color:var(--green);font-size:12px;line-height:1.35;flex-shrink:0;overflow-wrap:anywhere;margin:-3px 0 9px}
+#saveState.warning{color:var(--warm);margin:0 0 9px}
+.wide #saveState:not(.warning){display:none}
+.wide #saveState.warning{padding:7px 12px;margin:0}
+.standalone #main{min-height:0}
+@media(min-width:771px) and (pointer:coarse) and (orientation:portrait){
+  body.standalone{--head:94px}
+  .standalone #sum,.standalone #help,.standalone #open span,.standalone .brand span{display:none}
+  .standalone header{gap:10px;padding-inline:16px}
+  .standalone nav{gap:10px}
+  .standalone nav [data-language],.standalone #open,.standalone #save{min-height:70px;font-size:23px;padding-inline:17px}
+  .standalone #save svg,.standalone #open svg{width:26px;height:26px}
+  .standalone .tools button,.standalone #details,.standalone #timeline button{min-height:52px;min-width:52px}
+  .standalone #saveState{font-size:17px}
+  .standalone #workspace{min-height:350px}
 }
