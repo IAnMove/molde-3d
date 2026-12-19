@@ -4,7 +4,7 @@
 
 Molde es una herramienta local escrita en Rust. Puedes abrir un GLB denso generado con IA, elegir una calidad y comparar la animación original con la optimizada. El editor web utiliza WebAssembly en tu dispositivo. No necesitas una cuenta ni subir el modelo.
 
-[Abrir Molde](https://molde-3d.merithion.chatgpt.site/?lang=es) · [Probar con Mimo](https://molde-3d.merithion.chatgpt.site/editor/?lang=es&example=mimo) · [Descargar la beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.1) · [English](README.md)
+[Abrir Molde](https://molde.iaen.es/) · [Probar con Mimo](https://molde.iaen.es/editor/?lang=es&example=mimo) · [Descargar la beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.1) · [English](README.md)
 
 ![Las dos versiones de Mimo se mueven en paralelo en el editor](docs/scenes.png)
 
@@ -32,7 +32,7 @@ El porcentaje objetivo indica cuántos triángulos intentas **conservar**. Los l
 
 ### Un ejemplo real
 
-En la guardia generada por IA de la [demostración](https://molde-3d.merithion.chatgpt.site/?lang=es), Equilibrada pasó de **26.893 a 3.296 triángulos**, con 24 huesos y 4 clips. La desviación máxima observada en 1.237 poses fue del 0,6486 % de la diagonal de referencia. La diferencia media de silueta en reposo fue del 1,00 %. El archivo pasó de 4.456.208 a 3.595.268 bytes. El personaje del vídeo queda fuera de esta distribución.
+En Iria, la guardia generada por IA que puedes elegir en el [comparador](https://molde.iaen.es/), Equilibrada pasó de **26.893 a 3.296 triángulos**, con 24 huesos y 4 clips. La desviación máxima observada en 1.237 poses fue del 0,6486 % de la diagonal de referencia. La diferencia media de silueta en reposo fue del 1,00 %. El archivo pasó de 4.456.208 a 3.595.268 bytes. El personaje del vídeo queda fuera de esta distribución.
 
 El ejemplo incluido **Mimo** permite repetir una prueba independiente. En la beta pasó de 11.208 a 3.242 triángulos con 4 huesos y 2 clips en Equilibrada. La prueba de idioma valida la descarga con el validador glTF de Khronos. Los resultados dependen del modelo. Los FPS también dependen de la escena, los materiales y el dispositivo.
 

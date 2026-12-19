@@ -4,7 +4,7 @@
 
 Molde is a local mesh optimizer written in Rust for dense, often AI-generated 3D models. Drop in a self-contained GLB, choose a quality preset and play the original and the result side by side. The browser edition runs on your device with WebAssembly. There is no account, upload step or remote inference service.
 
-[Open Molde](https://molde-3d.merithion.chatgpt.site/?lang=en) · [Try the animated demo](https://molde-3d.merithion.chatgpt.site/editor/?lang=en&example=mimo) · [Download the beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.1) · [Español](README.es.md)
+[Open Molde](https://molde.iaen.es/en/) · [Try the animated demo](https://molde.iaen.es/editor/?lang=en&example=mimo) · [Download the beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.1) · [Español](README.es.md)
 
 ![Mimo, the included procedural robot, playing the same animation in both panes of the GLB editor](docs/scenes.png)
 
@@ -32,7 +32,7 @@ The target is the fraction of triangles to **keep**. Molde can keep more faces, 
 
 ### What the numbers mean
 
-On the AI-generated guard shown on the [demo site](https://molde-3d.merithion.chatgpt.site/?lang=en), Balanced reduced **26,893 triangles to 3,296**. The output retained 24 bones and 4 clips. Across 1,237 sampled poses, the maximum measured deviation was 0.6486% of the reference diagonal. The mean silhouette difference at rest was 1.00%. The file shrank from 4,456,208 to 3,595,268 bytes. The demonstration character is not distributed with this project.
+On Iria, the AI-generated guard in the [interactive comparison](https://molde.iaen.es/en/), Balanced reduced **26,893 triangles to 3,296**. The output retained 24 bones and 4 clips. Across 1,237 sampled poses, the maximum measured deviation was 0.6486% of the reference diagonal. The mean silhouette difference at rest was 1.00%. The file shrank from 4,456,208 to 3,595,268 bytes. The demonstration character is not distributed with this project.
 
 You can reproduce the separate **Mimo** example without any external models. The release build produced 11,208 → 3,242 triangles with 4 bones and 2 clips on Balanced. The language smoke test reopens the export with the Khronos glTF Validator. These are individual examples. File size, visual difference, elapsed time and runtime frame rate depend on the input and device.
 
