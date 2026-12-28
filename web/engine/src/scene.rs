@@ -26,6 +26,8 @@ struct SceneSettings {
     #[serde(default)]
     smooth_missing: bool,
     #[serde(default)]
+    focus: Option<scene::Focus>,
+    #[serde(default)]
     uv_seam: Option<f64>,
     refine_motion: bool,
     motion_subdivisions: Option<u8>,
@@ -72,6 +74,7 @@ pub fn reduce_scene(bytes: &[u8], settings: &str) -> Result<SceneResult, String>
         uv_seam: s.uv_seam,
         rebuild_flat: true,
         smooth_missing: s.smooth_missing,
+        focus: s.focus,
         preserve_footprint: s.preserve_footprint,
         seam_rounds: if s.seam_gap > 0. { 5 } else { 1 },
     };

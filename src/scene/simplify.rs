@@ -407,6 +407,7 @@ impl Part {
             fields: &fields,
             weights: &weights,
             uv: uv.as_deref(),
+            focus: cfg.focus.filter(|f| f.mesh == mi && f.primitive == pi),
             borders,
         };
         let mut opts = Opt::RegularizeLight;

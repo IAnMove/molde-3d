@@ -1,6 +1,7 @@
 import {t,fixed,onLanguage,engineMessage} from "../language.js";
 import {mountLatest,saveLatest,outputName} from "./recovery.js";
 import {makeExample} from "./example.js";
+import {mountFocus} from "./focus.js";
 const $=id=>document.getElementById(id);
 const balanced={ratio:4.5,error:.4,motion:.65,silhouette:1,normal:15,frames:13};
 const profiles={
@@ -53,6 +54,8 @@ export function mountLocal({available,current,add}){
   if(!available)return;
   $("open").hidden=false;
   const dialog=$("importer"),status=$("convertStatus"),choose=$("sceneFile");
+  const focus=mountFocus();
+  dialog.addEventListener("close",focus.close);
   let file=null,worker=null,token=0,example=false,saving=false;
   const remember=$("rememberOutput"), notice=$("saveState");
   const preference="molde.rememberOutput";
@@ -92,7 +95,7 @@ export function mountLocal({available,current,add}){
       if(id!==token)return;
       // Only load the output. The original is intentionally absent after reload.
       const row={...entry.summary,local:{result},restored:true,thumb:false};
-      file=null;example=false;showFile();$("convert").disabled=true;
+      file=null;example=false;focus.load(null);showFile();$("convert").disabled=true;
       document.body.dataset.savedResult=entry.id;
       showState("Vista 3D del resultado guardado");
       message("");dialog.close();
@@ -202,6 +205,7 @@ export function mountLocal({available,current,add}){
     example=builtIn;
     const valid=/\.glb$/i.test(selected.name)&&selected.size>=20;
     file=valid?selected:null;
+    focus.load(file);
     showFile();
     $("convert").disabled=!valid;
     message(file?"":"Selecciona un archivo GLB válido.",!valid);
@@ -254,6 +258,8 @@ export function mountLocal({available,current,add}){
     const input=file,isExample=example;
     try{
       const options=settings();
+      options.focus=focus.value();
+      focus.close();
       started=performance.now();attempt=1;lastProgress="";
       $("fields").disabled=true;
       $("convert").disabled=true;

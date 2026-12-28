@@ -113,6 +113,7 @@ pub(super) fn config(strategy: Strategy) -> Config {
         seam_rounds: 1,
         rebuild_flat: false,
         smooth_missing: false,
+        focus: None,
         preserve_footprint: false,
         uv_seam: None,
         min_faces: 12,

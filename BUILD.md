@@ -1,6 +1,6 @@
 # Building Molde
 
-If you want to use Molde, start with the [prebuilt downloads](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.4). No developer tools are needed to open the two standalone HTML files. Save a copy of the input and validate exports in the target application.
+If you want to use Molde, start with the [prebuilt downloads](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.5). No developer tools are needed to open the two standalone HTML files. Save a copy of the input and validate exports in the target application.
 
 ## Native
 
@@ -84,3 +84,5 @@ The language test uses procedural inputs, checks the English and Spanish UIs at 
 Keep models, local reports, generated binaries and credentials out of commits. When changing a dependency, review its license and update the third-party notices before distributing builds.
 
 Run the offline Auto preset and download test with `CHROME=/path/to/chrome node web/tests/auto.mjs` after building the editors.
+
+Run `CHROME=/path/to/chrome node web/tests/focus.mjs` to test touch and mouse selection, changing files and exporting an animated GLB. The test creates a procedural fixture and runs offline.

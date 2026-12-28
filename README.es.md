@@ -4,7 +4,7 @@
 
 Molde es una herramienta local escrita en Rust. Puedes abrir un GLB denso generado con IA, elegir una calidad y comparar la animación original con la optimizada. El editor web utiliza WebAssembly en tu dispositivo. No necesitas una cuenta ni subir el modelo.
 
-[Abrir Molde](https://molde3d.iaen.es/) · [Probar con Mimo](https://molde3d.iaen.es/editor/?lang=es&example=mimo) · [Descargar la beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.4) · [English](README.md)
+[Abrir Molde](https://molde3d.iaen.es/) · [Probar con Mimo](https://molde3d.iaen.es/editor/?lang=es&example=mimo) · [Descargar la beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.5) · [English](README.md)
 
 ![Las dos versiones de Mimo se mueven en paralelo en el editor](docs/scenes.png)
 
@@ -12,10 +12,10 @@ Molde es una herramienta local escrita en Rust. Puedes abrir un GLB denso genera
 
 | Uso | Descarga |
 | --- | --- |
-| GLB animados, personajes con esqueleto y objetos estáticos | [Molde-Scenes.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Scenes.html) |
-| Reconstrucción de objetos rígidos, errores y niveles de detalle | [Molde-Studio.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Studio.html) |
-| Los dos editores, escritorio y línea de comandos en Windows x64 | [ZIP para Windows](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Windows-x86_64.zip) |
-| Los dos editores, escritorio y línea de comandos en Ubuntu x64 | [Paquete para Ubuntu](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Ubuntu-x86_64.tar.gz) |
+| GLB animados, personajes con esqueleto y objetos estáticos | [Molde-Scenes.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.5/Molde-Scenes.html) |
+| Reconstrucción de objetos rígidos, errores y niveles de detalle | [Molde-Studio.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.5/Molde-Studio.html) |
+| Los dos editores, escritorio y línea de comandos en Windows x64 | [ZIP para Windows](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.5/Molde-Windows-x86_64.zip) |
+| Los dos editores, escritorio y línea de comandos en Ubuntu x64 | [Paquete para Ubuntu](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.5/Molde-Ubuntu-x86_64.tar.gz) |
 
 **Para un personaje usa Molde-Scenes.html.** Descarga el archivo, ábrelo en un navegador moderno con WebGL 2. La primera vez sigue el idioma del navegador. Puedes elegir español o inglés. En el móvil, **Descargar GLB** permanece arriba incluso al ampliar el visor. Funciona sin conexión. Puedes generar el robot animado Mimo desde la pantalla inicial.
 
@@ -37,6 +37,10 @@ El porcentaje objetivo indica cuántos triángulos intentas **conservar**. Los l
 - **Auto · Menos caras** busca por debajo del objetivo inicial con los límites de Equilibrada. En primeros planos pueden cambiar detalles como las gafas o las arrugas.
 - **Auto · 768 px** ajusta el error muestreado en reposo a una diagonal de 768 px. También estima normales suaves para esculturas rígidas compatibles que carecen de ellas. Desactiva el suavizado si hay aristas duras.
 - **Móvil · Auto + 1K** usa los límites de Auto y trata de reducir las texturas RGB compatibles. Puede cambiar el aspecto. El informe indica cuánto espacio se ha ahorrado.
+
+**Priorizar una zona.** Tras elegir un GLB, abre esta opción y toca el modelo. Arrastra para girar y amplía con la rueda o dos dedos. Ajusta el radio de la zona verde. La selección se mantiene al cerrar el panel y se borra al cambiar de archivo. Molde asigna más importancia a esa zona, así que otras partes pueden perder detalle. Con Auto puede variar el total de triángulos. La vista previa necesita WebGL 2 y memoria para abrir el original.
+
+En la consola, `--focus 0:0:42:8` elige la malla 0, la primitiva 0 y el vértice 42 del original con un radio del 8 % de la diagonal local. Los índices empiezan en cero. Solo se puede seleccionar una zona. La prioridad baja suavemente con la distancia en la pose de reposo y afecta a todas las instancias de esa primitiva, incluidas capas cercanas. Los límites de geometría y animación siguen activos.
 
 Equilibrada sigue siendo el ajuste inicial. La reducción de texturas es opcional. Al reempaquetar un GLB reducido sin extensiones, el motor puede retirar accesores sin referencias. Sus índices pueden cambiar. Para comparar animaciones hay que leer los datos a los que apuntan. El cálculo local funciona en CPU sin CUDA ni servicios externos.
 

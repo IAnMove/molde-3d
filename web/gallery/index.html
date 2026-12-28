@@ -98,6 +98,18 @@
           <select id="quality"><option value="detail">Detalle alto</option><option value="balanced" selected>Equilibrada</option><option value="near">Auto · 768 px</option><option value="auto">Auto · Menos caras</option><option value="mobile">Móvil · Auto + 1K</option><option value="distant">Distancia · LOD</option></select>
         </label>
         <p id="presetTip"></p>
+        <details id="focusSection" hidden>
+          <summary>Priorizar una zona<span id="focusBadge" hidden></span></summary>
+          <p id="focusHint" role="status"></p>
+          <div id="focusPanel"></div>
+          <label for="focusRadius">Radio de la zona <output id="focusValue" for="focusRadius">8%</output></label>
+          <input type="range" min="1" max="40" step="1" value="8" id="focusRadius"/>
+          <div class="focusActions">
+            <button type="button" id="focusReset">Centrar vista</button>
+            <button type="button" id="focusClear" hidden>Quitar zona</button>
+          </div>
+          <p>El radio se mide sobre la diagonal de la superficie seleccionada. También afecta a sus copias.</p>
+        </details>
         <details id="more"><summary>Límites, costuras UV y movimiento</summary>
           <div class="inputs">
             <label id="targetRatio">Objetivo de caras (%)<input type="number" min=".1" max="100" step="any" id="percent" required/></label>

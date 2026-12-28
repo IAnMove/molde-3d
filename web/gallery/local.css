@@ -18,6 +18,15 @@
 #sceneForm p{font-size:.875rem}
 #sceneForm #more p,.credits,#chosenSize{font-size:.8125rem}
 #sceneForm #more label.switch{font-size:.8125rem}
+#focusSection{padding:10px 12px;border:1px solid #3c494d;border-radius:10px;background:#1a2228}
+#focusSection summary{cursor:pointer;font-size:.875rem;color:var(--green);font-weight:650}
+#sceneForm #focusSection p{font-size:.8rem;margin-top:8px}
+#focusPanel canvas{display:block;position:static;width:100%;height:clamp(190px,33dvh,350px);border-radius:8px;cursor:crosshair;margin:10px 0;touch-action:none}
+#focusSection label{font-size:.8125rem;display:flex;justify-content:space-between}
+#focusValue{color:var(--green);font-variant-numeric:tabular-nums}
+#focusRadius{width:100%;padding:0;min-height:32px;accent-color:var(--green);cursor:pointer}
+.focusActions{display:flex;justify-content:space-between;gap:8px}
+.focusActions button{font-size:.8rem;padding:6px 12px;min-height:36px}
 #sceneForm input[type="checkbox"]{flex:none}
 #importer{width:min(528px,95vw);max-height:93dvh;overscroll-behavior:contain}
 #importer #convert{font-weight:780;min-height:46px}

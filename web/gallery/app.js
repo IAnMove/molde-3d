@@ -177,6 +177,7 @@ function report(){
     entry(t("Error en reposo aplicado"),pct(r.config.error,3));
   }
   if(r.generated_normals)entry(t("Normales suaves"),t("Desde el original"));
+  if(r.config?.focus)entry(t("Zona prioritaria"),t("Radio")+" "+r.config.focus.radius_pct+unitPct());
   if(r.pruned_accessors)entry(t("Bloques sin uso eliminados"),nf(r.pruned_accessors));
   if(r.config?.texture_limit){
     const changes=r.resized_images??[];

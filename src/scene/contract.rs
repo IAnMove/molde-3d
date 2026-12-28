@@ -271,6 +271,7 @@ struct Graph<'a> {
     triangles: Vec<Tri>,
     stars: Vec<Vec<u32>>,
     quadrics: Vec<Quadratic>,
+    priority: Vec<f32>,
     positions: Vec<DVec3>,
     locked: Vec<bool>,
     denied: Vec<Vec<u32>>,
@@ -282,16 +283,9 @@ struct Graph<'a> {
     count: usize,
 }
 impl<'a> Graph<'a> {
-    fn new(
-        reference: &Reference,
-        flags: &[Flag],
-        fields: &'a [f32],
-        weights: &'a [f32],
-        uv: Option<&'a [[f32; 2]]>,
-        borders: bool,
-        uv_seam: Option<f64>,
-    ) -> Self {
-        let m = &reference.source;
+    fn new(input: &'a Input<'_>, flags: &[Flag], cfg: &super::Config) -> Self {
+        let m = &input.reference.source;
+        let borders = input.borders;
         let n = m.p.len();
         let bounds = m.bounds();
         let d = bounds.diag().max(1e-12);
@@ -332,6 +326,10 @@ impl<'a> Graph<'a> {
                 info.1 += 1;
             }
         }
+        let priority = input
+            .focus
+            .map(|f| f.weights(&positions))
+            .unwrap_or_default();
         // Orden fijo para generar exactamente la misma cola en cada ejecución.
         let mut exceptional = edges
             .into_iter()
@@ -367,14 +365,15 @@ impl<'a> Graph<'a> {
             triangles: m.f.clone(),
             stars,
             quadrics,
+            priority,
             positions,
             locked,
             no_outer: borders,
-            uv_limit2: uv_seam.map(|px| (px / 1024.).powi(2)),
+            uv_limit2: cfg.uv_seam.map(|px| (px / 1024.).powi(2)),
             denied: vec![Vec::new(); n],
-            fields,
-            weights,
-            uv,
+            fields: input.fields,
+            weights: input.weights,
+            uv: input.uv,
             count: m.f.len(),
         }
     }
@@ -445,6 +444,9 @@ impl<'a> Graph<'a> {
                 let delta = (av - bv) * w;
                 cost += 0.12 * f64::from(delta * delta);
             }
+        }
+        if let Some(&priority) = self.priority.get(u as usize) {
+            cost *= 1. + f64::from(priority);
         }
         cost
     }
@@ -708,6 +710,7 @@ pub(super) struct Input<'a> {
     pub fields: &'a [f32],
     pub weights: &'a [f32],
     pub uv: Option<&'a [[f32; 2]]>,
+    pub focus: Option<super::Focus>,
     pub borders: bool,
 }
 impl Input<'_> {
@@ -729,16 +732,7 @@ impl Input<'_> {
                 super::Strategy::Tracked | super::Strategy::Guarded | super::Strategy::Adaptive
             )
             .then(|| Supports::new(self.reference, cfg));
-            Graph::new(
-                self.reference,
-                flags,
-                self.fields,
-                self.weights,
-                self.uv,
-                self.borders,
-                cfg.uv_seam,
-            )
-            .solve(
+            Graph::new(self, flags, cfg).solve(
                 target,
                 track,
                 cfg.strategy == super::Strategy::Adaptive,

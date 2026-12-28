@@ -5,6 +5,8 @@ pub mod audit;
 pub mod budget;
 mod contract;
 mod coverage;
+mod focus;
+pub use focus::Focus;
 mod flat;
 mod footprint;
 mod format;
@@ -91,6 +93,8 @@ pub struct Config {
     #[arg(help = crate::cli::help_text("Genera normales suaves desde el original para superficies rígidas reducidas sin normales. Puede suavizar aristas duras.", "Generate smooth normals from the source for reduced rigid surfaces with missing normals. May soften sharp edges."))]
     #[arg(long)]
     pub smooth_missing: bool,
+    #[arg(long, value_name="MESH:PRIMITIVE:VERTEX:RADIUS_PCT", help = crate::cli::help_text("Prioriza una zona alrededor de un vértice del GLB original. Radio en porcentaje de la diagonal de la superficie.", "Prioritize a region around a vertex of the source GLB. Radius is a percentage of the surface diagonal."))]
+    pub focus: Option<Focus>,
     #[arg(help = crate::cli::help_text("Fija la envolvente convexa en XZ local que usan las colisiones verticales.", "Lock the convex local XZ footprint used for vertical collisions."))]
     #[arg(long)]
     pub preserve_footprint: bool,
@@ -337,6 +341,9 @@ fn attempt(
         !params.auto || params.strategy == Strategy::Adaptive,
         "--auto requires --strategy adaptive"
     );
+    if let Some(focus) = params.focus {
+        focus.validate(&doc, params.strategy)?;
+    }
     if let Some(p) = pins {
         ensure!(
             params.seam_gap == 0.,
@@ -363,6 +370,12 @@ fn attempt(
             notify("surface", changes.len() + 1, total_parts);
             let mut part = Part::read(&doc, bin, mi, pi)
                 .with_context(|| format!("Malla {mi}, superficie {pi}"))?;
+            if let Some(f) = params.focus.filter(|f| f.mesh == mi && f.primitive == pi) {
+                ensure!(
+                    part.indices.contains(&f.vertex),
+                    "Focus vertex is not used by this primitive"
+                );
+            }
             let single = list(&doc["meshes"]).len() == 1 && prims.len() == 1;
             let flat_normals = if params.rebuild_flat
                 && pins.is_none()

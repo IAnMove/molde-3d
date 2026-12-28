@@ -4,7 +4,7 @@
 
 Molde is a local mesh optimizer written in Rust for dense, often AI-generated 3D models. Drop in a self-contained GLB, choose a quality preset and play the original and the result side by side. The browser edition runs on your device with WebAssembly. There is no account, upload step or remote inference service.
 
-[Open Molde](https://molde3d.iaen.es/en/) · [Try the animated demo](https://molde3d.iaen.es/editor/?lang=en&example=mimo) · [Download the beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.4) · [Español](README.es.md)
+[Open Molde](https://molde3d.iaen.es/en/) · [Try the animated demo](https://molde3d.iaen.es/editor/?lang=en&example=mimo) · [Download the beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.5) · [Español](README.es.md)
 
 ![Mimo, the included procedural robot, playing the same animation in both panes of the GLB editor](docs/scenes.png)
 
@@ -12,10 +12,10 @@ Molde is a local mesh optimizer written in Rust for dense, often AI-generated 3D
 
 | What you want to do | Open |
 | --- | --- |
-| Simplify a rigged, animated or static GLB | [GLB editor, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Scenes.html) |
-| Experiment with static reconstruction, heatmaps and LODs | [Static studio, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Studio.html) |
-| Use both offline editors, the native GUI and CLI on Windows x64 | [Windows ZIP](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Windows-x86_64.zip) |
-| Use both offline editors, the native GUI and CLI on Ubuntu x64 | [Ubuntu archive](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Ubuntu-x86_64.tar.gz) |
+| Simplify a rigged, animated or static GLB | [GLB editor, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.5/Molde-Scenes.html) |
+| Experiment with static reconstruction, heatmaps and LODs | [Static studio, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.5/Molde-Studio.html) |
+| Use both offline editors, the native GUI and CLI on Windows x64 | [Windows ZIP](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.5/Molde-Windows-x86_64.zip) |
+| Use both offline editors, the native GUI and CLI on Ubuntu x64 | [Ubuntu archive](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.5/Molde-Ubuntu-x86_64.tar.gz) |
 
 **For animated characters, start with Molde-Scenes.html.** Save it and open it directly in a modern browser with WebGL 2. Try Mimo if you have no GLB handy. The editor follows the browser language on first use and offers an English or Spanish selector. **Download GLB** stays visible above the 3D view on phones, even in expanded mode. The file includes the engine, viewer, font, notices and example generator.
 
@@ -37,6 +37,10 @@ The target is the fraction of triangles to **keep**. Molde can keep more faces, 
 - **Auto · Fewer triangles** searches below the usual starting budget under the Balanced limits. Fine features such as glasses or wrinkles may change visibly in a close-up.
 - **Auto · 768 px** tightens the sampled rest limit for a 768 px projected diagonal. It also estimates smooth normals for suitable rigid sculptures missing them. Turn smoothing off for hard edges.
 - **Mobile · Auto + 1K** uses the wider Auto limits and tries to shrink supported embedded RGB textures. This can change the appearance. Check the texture savings in Stats.
+
+**Prioritize a region.** Choose a GLB, open this option and tap the model. Drag to rotate and pinch or scroll to zoom. Set the radius of the green region. Closing the panel keeps the selection. Choosing another file clears it. Molde gives this region more weight, so other areas may lose detail. With Auto the total triangle count may change. The optional preview needs WebGL 2 and memory to open the original.
+
+On the command line, `--focus 0:0:42:8` selects source mesh 0, primitive 0 and vertex 42 with a radius of 8% of its local diagonal. Indices start at zero. Select one region at a time. Priority fades with distance in the rest pose and applies to all instances of that primitive, including nearby layers. Geometry and animation limits still apply.
 
 Balanced remains the default. Texture resizing is opt-in. The engine can drop unreferenced accessors while repacking a reduced core GLB. This may change accessor indices, so use resolved animation data for comparison. No NVIDIA hardware, CUDA, cloud service or additional download is required for processing.
 

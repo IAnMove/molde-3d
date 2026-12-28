@@ -11,6 +11,7 @@ manager.setURLModifier(url => {
   throw new Error(t("Un recurso externo no está empaquetado en este GLB."));
 });
 const loader = new GLTFLoader(manager);
+export const parseLocal=bytes=>loader.parseAsync(bytes,"");
 
 async function read(row, which, signal) {
   if(row.local) return loader.parseAsync(row.local[which],"");
