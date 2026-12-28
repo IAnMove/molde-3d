@@ -76,7 +76,7 @@ pub(super) fn split(bytes: &[u8]) -> Result<(V, &[u8])> {
 fn pad(data: &mut Vec<u8>, pad: u8) {
     data.resize(data.len().next_multiple_of(4), pad)
 }
-fn glb(doc: &V, mut buf: Vec<u8>) -> Result<Vec<u8>> {
+pub(super) fn glb(doc: &V, mut buf: Vec<u8>) -> Result<Vec<u8>> {
     let mut json = serde_json::to_vec(doc)?;
     pad(&mut json, b' ');
     pad(&mut buf, 0);
@@ -325,7 +325,113 @@ pub(super) struct Pack {
     copies: HashMap<usize, Vec<usize>>,
     reserved: BTreeSet<usize>,
 }
+// Core glTF accessors are referenced by primitives, skin bind matrices and
+// animation samplers. Sparse payloads and shared views are copied by finish().
+fn visit_accessors(doc: &mut V, mut visit: impl FnMut(&mut V) -> Result<()>) -> Result<()> {
+    fn entries<'a>(obj: &'a mut V, key: &str) -> impl Iterator<Item = &'a mut V> {
+        obj.get_mut(key)
+            .and_then(V::as_array_mut)
+            .into_iter()
+            .flatten()
+    }
+    for mesh in entries(doc, "meshes") {
+        for p in entries(mesh, "primitives") {
+            if let Some(i) = p.get_mut("indices") {
+                visit(i)?;
+            }
+            for i in p["attributes"]
+                .as_object_mut()
+                .context("Lista de atributos inválida")?
+                .values_mut()
+            {
+                visit(i)?;
+            }
+            for target in entries(p, "targets") {
+                for i in target
+                    .as_object_mut()
+                    .context("Lista de atributos inválida")?
+                    .values_mut()
+                {
+                    visit(i)?;
+                }
+            }
+        }
+    }
+    for skin in entries(doc, "skins") {
+        if let Some(i) = skin.get_mut("inverseBindMatrices") {
+            visit(i)?;
+        }
+    }
+    for anim in entries(doc, "animations") {
+        for sampler in entries(anim, "samplers") {
+            visit(&mut sampler["input"])?;
+            visit(&mut sampler["output"])?;
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn opaque_refs(v: &V) -> bool {
+    match v {
+        V::Array(a) => a.iter().any(opaque_refs),
+        V::Object(o) => o.iter().any(|(key, val)| match key.as_str() {
+            "extensions" | "extensionsUsed" | "extensionsRequired" => true,
+            "extras" => !val.as_object().is_some_and(|o| {
+                o.is_empty()
+                    || (o.len() == 1
+                        && val["targetNames"]
+                            .as_array()
+                            .is_some_and(|a| a.iter().all(V::is_string)))
+            }),
+            _ => opaque_refs(val),
+        }),
+        _ => false,
+    }
+}
+
 impl Pack {
+    // Drop unreachable blocks before allocating the output BIN. Keep indices
+    // stable when custom metadata may contain application-specific references.
+    pub fn prune_unused(&mut self) -> Result<usize> {
+        if opaque_refs(&self.doc) {
+            return Ok(0);
+        }
+        let n = list(&self.doc["accessors"]).len();
+        let mut map = vec![usize::MAX; n];
+        visit_accessors(&mut self.doc, |v| {
+            *map.get_mut(id(v)?).context("Índice de accesor inválido")? = 0;
+            Ok(())
+        })?;
+        let mut next = 0;
+        for i in map.iter_mut().filter(|i| **i == 0) {
+            *i = next;
+            next += 1;
+        }
+        if n == next {
+            return Ok(0);
+        }
+        visit_accessors(&mut self.doc, |v| {
+            *v = json!(map[id(v)?]);
+            Ok(())
+        })?;
+        let mut old = 0;
+        self.doc["accessors"]
+            .as_array_mut()
+            .context("Faltan los accesores")?
+            .retain(|_| {
+                let keep = map[old] != usize::MAX;
+                old += 1;
+                keep
+            });
+        self.changes = self
+            .changes
+            .drain()
+            .filter(|(i, _)| map[*i] != usize::MAX)
+            .map(|(i, data)| (map[i], data))
+            .collect();
+        Ok(n - next)
+    }
+
     pub fn new(doc: &V) -> Result<Self> {
         let mut reserved = BTreeSet::new();
         for a in list(&doc["animations"]) {
@@ -365,7 +471,12 @@ impl Pack {
             copies.push(out);
             out
         } else {
-            entries.push(json!({"type":"SCALAR"}));
+            let kind = match data.dim {
+                1 => "SCALAR",
+                3 => "VEC3",
+                _ => bail!("Nº de componentes incorrecto"),
+            };
+            entries.push(json!({"type":kind}));
             entries.len() - 1
         };
         self.changes.insert(i, data);

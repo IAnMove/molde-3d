@@ -4,7 +4,7 @@
 
 Molde es una herramienta local escrita en Rust. Puedes abrir un GLB denso generado con IA, elegir una calidad y comparar la animación original con la optimizada. El editor web utiliza WebAssembly en tu dispositivo. No necesitas una cuenta ni subir el modelo.
 
-[Abrir Molde](https://molde3d.iaen.es/) · [Probar con Mimo](https://molde3d.iaen.es/editor/?lang=es&example=mimo) · [Descargar la beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.3) · [English](README.md)
+[Abrir Molde](https://molde3d.iaen.es/) · [Probar con Mimo](https://molde3d.iaen.es/editor/?lang=es&example=mimo) · [Descargar la beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.4) · [English](README.md)
 
 ![Las dos versiones de Mimo se mueven en paralelo en el editor](docs/scenes.png)
 
@@ -12,10 +12,10 @@ Molde es una herramienta local escrita en Rust. Puedes abrir un GLB denso genera
 
 | Uso | Descarga |
 | --- | --- |
-| GLB animados, personajes con esqueleto y objetos estáticos | [Molde-Scenes.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Scenes.html) |
-| Reconstrucción de objetos rígidos, errores y niveles de detalle | [Molde-Studio.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Studio.html) |
-| Los dos editores, escritorio y línea de comandos en Windows x64 | [ZIP para Windows](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Windows-x86_64.zip) |
-| Los dos editores, escritorio y línea de comandos en Ubuntu x64 | [Paquete para Ubuntu](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Ubuntu-x86_64.tar.gz) |
+| GLB animados, personajes con esqueleto y objetos estáticos | [Molde-Scenes.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Scenes.html) |
+| Reconstrucción de objetos rígidos, errores y niveles de detalle | [Molde-Studio.html](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Studio.html) |
+| Los dos editores, escritorio y línea de comandos en Windows x64 | [ZIP para Windows](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Windows-x86_64.zip) |
+| Los dos editores, escritorio y línea de comandos en Ubuntu x64 | [Paquete para Ubuntu](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Ubuntu-x86_64.tar.gz) |
 
 **Para un personaje usa Molde-Scenes.html.** Descarga el archivo, ábrelo en un navegador moderno con WebGL 2. La primera vez sigue el idioma del navegador. Puedes elegir español o inglés. En el móvil, **Descargar GLB** permanece arriba incluso al ampliar el visor. Funciona sin conexión. Puedes generar el robot animado Mimo desde la pantalla inicial.
 
@@ -31,6 +31,14 @@ Descomprime el paquete de escritorio. En Windows abre `Molde.exe` para el estudi
 4. Abre **Datos** para comparar triángulos y tamaño. Exporta el GLB con otro nombre y comprueba las transiciones y los accesorios en tu motor.
 
 El porcentaje objetivo indica cuántos triángulos intentas **conservar**. Los límites de error pueden hacer que se conserven más caras o incluso el original. Empieza por un archivo pequeño si tu dispositivo tiene poca memoria.
+
+### Menos triángulos y texturas más pequeñas
+
+- **Auto · Menos caras** busca por debajo del objetivo inicial con los límites de Equilibrada. En primeros planos pueden cambiar detalles como las gafas o las arrugas.
+- **Auto · 768 px** ajusta el error muestreado en reposo a una diagonal de 768 px. También estima normales suaves para esculturas rígidas compatibles que carecen de ellas. Desactiva el suavizado si hay aristas duras.
+- **Móvil · Auto + 1K** usa los límites de Auto y trata de reducir las texturas RGB compatibles. Puede cambiar el aspecto. El informe indica cuánto espacio se ha ahorrado.
+
+Equilibrada sigue siendo el ajuste inicial. La reducción de texturas es opcional. Al reempaquetar un GLB reducido sin extensiones, el motor puede retirar accesores sin referencias. Sus índices pueden cambiar. Para comparar animaciones hay que leer los datos a los que apuntan. El cálculo local funciona en CPU sin CUDA ni servicios externos.
 
 ### Un ejemplo real
 

@@ -656,6 +656,7 @@ pub(super) struct Stream {
     triangles: Vec<Tri>,
     saved: Vec<(u32, Tri)>,
     steps: Vec<usize>,
+    applied: usize,
 }
 impl Stream {
     pub fn has_more_than(&self, target: usize) -> bool {
@@ -663,19 +664,34 @@ impl Stream {
     }
     fn remember(&mut self, faces: &[Tri], star: &[u32]) {
         self.steps.push(self.saved.len());
+        self.applied = self.steps.len();
         self.saved
             .extend(star.iter().map(|&id| (id, faces[id as usize])));
     }
-    fn level(&mut self, target: usize) -> Vec<u32> {
-        while self.count + 1 < target {
-            let Some(start) = self.steps.pop() else {
-                break;
-            };
-            for (id, old) in self.saved.drain(start..) {
-                let face = &mut self.triangles[id as usize];
-                self.count += usize::from(face[0] == GONE);
-                *face = old;
-            }
+    // Swap only the affected stars. The same slots hold the redo information
+    // after undoing a collapse, so testing a finer interval needs no graph copy.
+    fn swap_step(&mut self, step: usize) {
+        let start = self.steps[step];
+        let end = self
+            .steps
+            .get(step + 1)
+            .copied()
+            .unwrap_or(self.saved.len());
+        for (id, old) in &mut self.saved[start..end] {
+            let face = &mut self.triangles[*id as usize];
+            self.count += usize::from(face[0] == GONE);
+            self.count -= usize::from(old[0] == GONE);
+            std::mem::swap(face, old);
+        }
+    }
+    pub(super) fn level(&mut self, target: usize) -> Vec<u32> {
+        while self.count > target && self.applied < self.steps.len() {
+            self.swap_step(self.applied);
+            self.applied += 1;
+        }
+        while self.count + 1 < target && self.applied > 0 {
+            self.applied -= 1;
+            self.swap_step(self.applied);
         }
         let mut output = Vec::with_capacity(self.count * 3);
         for f in &self.triangles {
@@ -782,6 +798,29 @@ fn uv_preserved(uv: &[[f32; 2]], limit2: f64, collapse: &Edge, ring: &[Edge]) ->
 #[cfg(test)]
 mod uv_tests {
     use super::*;
+    #[test]
+    fn history_is_reversible_between_partial_levels() {
+        let mut history = Stream::default();
+        let original: Vec<Tri> = (0..9).map(|i| [i, i + 1, i + 2]).collect();
+        let mut faces = original.clone();
+        for step in [0u32, 2, 4] {
+            history.remember(&faces, &[step, step + 1, 8]);
+            faces[step as usize] = [GONE; 3];
+            faces[step as usize + 1] = [GONE; 3];
+            faces[8][0] = step;
+        }
+        history.triangles = faces;
+        history.count = 3;
+        let smallest = history.level(3);
+        let middle = history.level(5);
+        assert_eq!(middle.len(), 15);
+        assert_eq!(history.level(9), original.concat());
+        assert_eq!(history.level(3), smallest);
+        assert_eq!(history.level(7).len(), 21);
+        assert_eq!(history.level(5), middle);
+        assert_eq!(history.level(9), original.concat());
+    }
+
     fn edge(v: u32, corners: [[u32; 2]; 2]) -> Edge {
         Edge {
             v,

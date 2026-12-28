@@ -38,7 +38,9 @@ body.emptyScene{background:radial-gradient(ellipse at 50% 40%,#1a3835 0,transpar
 #sceneFile{position:absolute;height:100%;width:100%;inset:0;opacity:0;cursor:pointer}
 .profile,.switch,.actions{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:650}
 .profile{justify-content:space-between;margin-top:3px}
-#quality,#uvLimit{width:63%;font-weight:600}
+#quality,#uvLimit,#textureLimit,#screenSize{width:63%;font-weight:600}
+#fields [hidden]{display:none!important}
+.inputs:has(#targetRatio[hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
 #sceneForm #presetTip,#sceneForm #uvTip{margin-top:-7px}
 #more{border-bottom:1px solid var(--line);padding-bottom:12px}
 #more summary{font-size:13px;cursor:pointer;color:var(--text);font-weight:650}

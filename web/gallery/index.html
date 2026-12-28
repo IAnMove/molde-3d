@@ -95,17 +95,39 @@
         </label>
         <button id="tryExample" type="button"><i data-icon="Box"></i>Probar con Mimo, el robot animado</button>
         <label class="profile">Calidad
-          <select id="quality"><option value="detail">Detalle alto</option><option value="balanced" selected>Equilibrada</option><option value="distant">Distancia · LOD</option></select>
+          <select id="quality"><option value="detail">Detalle alto</option><option value="balanced" selected>Equilibrada</option><option value="near">Auto · 768 px</option><option value="auto">Auto · Menos caras</option><option value="mobile">Móvil · Auto + 1K</option><option value="distant">Distancia · LOD</option></select>
         </label>
         <p id="presetTip"></p>
         <details id="more"><summary>Límites, costuras UV y movimiento</summary>
           <div class="inputs">
-            <label>Objetivo de caras (%)<input type="number" min=".1" max="100" step="any" id="percent" required/></label>
+            <label id="targetRatio">Objetivo de caras (%)<input type="number" min=".1" max="100" step="any" id="percent" required/></label>
             <label>Error en reposo (%)<input type="number" min=".01" max="10" step="any" id="restLimit" required/></label>
             <label>Error en poses (%)<input type="number" min=".01" max="10" step="any" id="poseLimit" required/></label>
           </div>
-          <p>El objetivo es la fracción de triángulos que se intenta conservar. Los errores se miden sobre la diagonal de cada superficie. Molde puede mantener más caras para respetar los límites.</p>
+          <p id="manualHelp">El objetivo es la fracción de triángulos que se intenta conservar. Los errores se miden sobre la diagonal de cada superficie. Molde puede mantener más caras para respetar los límites.</p>
+          <p id="autoHelp" hidden>Se usa como máximo el error en reposo indicado. Auto prueba distintos presupuestos de triángulos por superficie.</p>
         <div class="extraSettings">
+          <label class="profile" id="screenRow" hidden>Tamaño en pantalla
+            <select id="screenSize">
+              <option value="0">Sin límite adicional</option>
+              <option value="256">256 px</option>
+              <option value="512">512 px</option>
+              <option value="768">768 px</option>
+              <option value="1024">1024 px</option>
+            </select>
+          </label>
+          <p id="screenHelp" hidden>Usa la diagonal proyectada como referencia y limita el error geométrico muestreado a un píxel. No garantiza que cada píxel se vea igual.</p>
+          <label class="switch"><input type="checkbox" id="smoothMissing"/>Suavizar esculturas sin normales a partir del original</label>
+          <p id="smoothHelp" hidden>Solo para objetos rígidos compatibles. Puede suavizar aristas marcadas.</p>
+          <label class="profile">Texturas RGB
+            <select id="textureLimit">
+              <option value="">Conservar originales</option>
+              <option value="2048">2048 px</option>
+              <option value="1024">1024 px</option>
+              <option value="512">512 px</option>
+            </select>
+          </label>
+          <p id="textureHelp" hidden>Reduce el lado mayor de mapas RGB JPEG o PNG de hasta 4096 px si ahorra espacio. Conserva transparencias y formatos no compatibles.</p>
         <label class="profile">Costuras UV
           <select id="uvLimit">
             <option value="0">Contorno fijo</option>

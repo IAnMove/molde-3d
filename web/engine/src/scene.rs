@@ -13,6 +13,9 @@ extern "C" {
 #[derive(Deserialize)]
 struct SceneSettings {
     ratio: f64,
+    #[serde(default)]
+    auto: bool,
+    texture_limit: Option<u32>,
     error: f64,
     motion_error: f64,
     max_silhouette: f64,
@@ -20,6 +23,8 @@ struct SceneSettings {
     seam_gap: f64,
     #[serde(default)]
     preserve_footprint: bool,
+    #[serde(default)]
+    smooth_missing: bool,
     #[serde(default)]
     uv_seam: Option<f64>,
     refine_motion: bool,
@@ -51,6 +56,8 @@ pub fn reduce_scene(bytes: &[u8], settings: &str) -> Result<SceneResult, String>
     let config = Config {
         strategy: Strategy::Adaptive,
         ratio: s.ratio,
+        auto: s.auto,
+        texture_limit: s.texture_limit,
         error: s.error,
         motion_error: s.motion_error,
         max_silhouette: s.max_silhouette,
@@ -64,6 +71,7 @@ pub fn reduce_scene(bytes: &[u8], settings: &str) -> Result<SceneResult, String>
         seam_gap: s.seam_gap,
         uv_seam: s.uv_seam,
         rebuild_flat: true,
+        smooth_missing: s.smooth_missing,
         preserve_footprint: s.preserve_footprint,
         seam_rounds: if s.seam_gap > 0. { 5 } else { 1 },
     };

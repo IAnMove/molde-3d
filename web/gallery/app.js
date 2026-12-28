@@ -136,7 +136,7 @@ function header(row){
   $("name").textContent=row.label;
   $("path").textContent=row.file;
   $("path").title=row.file;
-  $("gain").replaceChildren(elt("b",delta(row)?"−"+pct(saving(row)):t("Sin cambios")));
+  $("gain").replaceChildren(elt("b",delta(row)?"−"+pct(saving(row)):row.resized_images?.length?t("Solo texturas"):t("Sin cambios")));
   $("gain").classList.toggle("same",!delta(row));
   $("tri0").textContent=nf(row.triangles_in)+" tris";
   $("tri1").textContent=nf(row.triangles_out)+" tris";
@@ -172,6 +172,20 @@ function report(){
   entry(t("Eliminados"),nf(delta(r))+" · "+pct(saving(r)));
   entry(t("Superficies modificadas"),r.changed+t(" de ")+r.primitives);
   if(r.duration_ms>0)entry(t("Tiempo del intento seleccionado"),fixed((r.duration_ms/1000),2)+" s");
+  if(r.config?.auto){
+    entry(t("Búsqueda automática"),t("Niveles comprobados")+" · "+nf(r.levels??0));
+    entry(t("Error en reposo aplicado"),pct(r.config.error,3));
+  }
+  if(r.generated_normals)entry(t("Normales suaves"),t("Desde el original"));
+  if(r.pruned_accessors)entry(t("Bloques sin uso eliminados"),nf(r.pruned_accessors));
+  if(r.config?.texture_limit){
+    const changes=r.resized_images??[];
+    entry(t("Texturas reducidas"),nf(changes.length));
+    if(changes.length){
+      entry(t("Ahorro en texturas"),bytes(changes.reduce((s,img)=>s+img.bytes_in-img.bytes_out,0)));
+      note(t("Se han reducido texturas. Revisa los detalles de cerca."));
+    }
+  }
   if(r.flat_normals)entry(t("Sombreado plano"),t("Normales por cara reconstruidas"));
   const seam=r.config?.uv_seam??r.evidence?.constraints?.uv_seam;
   if(seam!=null)entry(t("Margen en costuras UV"),seam.toLocaleString(locale)+t(" px a 1024"));
@@ -197,7 +211,7 @@ function report(){
     entry(t("Diferencia de silueta · peor vista"),pct(r.worst.worst_view_pct,3));
     entry(t("Desviación media de normales"),fixed(r.worst.normal_deg)+"°");
     note(t("Se informa del peor resultado entre las superficies modificadas. El error se mide respecto a la diagonal de cada superficie."));
-  }else note(t("Se conserva el GLB original, sin alterar sus datos."));
+  }else note(r.resized_images?.length?t("Se conserva la geometría original."):t("Se conserva el GLB original, sin alterar sus datos."));
   if(r.skins){
     add(t("Movimiento"));
     entry(t("Esqueletos · huesos"),r.skins+" · "+r.bones);

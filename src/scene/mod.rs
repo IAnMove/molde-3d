@@ -10,10 +10,12 @@ mod footprint;
 mod format;
 mod pose;
 mod quality;
+mod shading;
 mod simplify;
 mod stitch;
 #[cfg(test)]
 mod tests;
+mod texture;
 
 use anyhow::{Context, Result, ensure};
 use format::{Data, Pack, id, list, split, view};
@@ -49,6 +51,10 @@ pub struct Config {
     #[arg(help = crate::cli::help_text("Fracción inicial de caras por superficie. Se permiten más si lo exige la calidad.", "Initial share of triangles to keep per surface. Quality checks can retain more."))]
     #[arg(long, default_value_t = 0.16)]
     pub ratio: f64,
+    #[arg(long, help = crate::cli::help_text("Busca menos caras con los mismos límites de calidad usando el historial adaptativo.", "Search for fewer triangles under the same quality limits using adaptive collapse history."))]
+    pub auto: bool,
+    #[arg(long, help = crate::cli::help_text("Límite opcional del lado mayor en texturas RGB de hasta 4096 px. Puede perder detalle.", "Optional maximum edge for RGB textures up to 4096 px. Can lose detail."))]
+    pub texture_limit: Option<u32>,
     #[arg(help = crate::cli::help_text("Desviación bidireccional muestreada en reposo, en % de la diagonal.", "Sampled bidirectional rest error as a percentage of the bounding box diagonal."))]
     #[arg(long, default_value_t = 0.4)]
     pub error: f64,
@@ -82,6 +88,9 @@ pub struct Config {
     #[arg(help = crate::cli::help_text("Reconstruye normales por cara si todas las de entrada son planas y geométricas.", "Rebuild per-face normals when all input normals are flat and geometric."))]
     #[arg(long)]
     pub rebuild_flat: bool,
+    #[arg(help = crate::cli::help_text("Genera normales suaves desde el original para superficies rígidas reducidas sin normales. Puede suavizar aristas duras.", "Generate smooth normals from the source for reduced rigid surfaces with missing normals. May soften sharp edges."))]
+    #[arg(long)]
+    pub smooth_missing: bool,
     #[arg(help = crate::cli::help_text("Fija la envolvente convexa en XZ local que usan las colisiones verticales.", "Lock the convex local XZ footprint used for vertical collisions."))]
     #[arg(long)]
     pub preserve_footprint: bool,
@@ -101,6 +110,8 @@ pub struct Report {
     pub vertices_out: usize,
     pub bytes_in: usize,
     pub bytes_out: usize,
+    pub pruned_accessors: usize,
+    pub resized_images: Vec<texture::Resize>,
     pub duration_ms: f64,
     pub meshes: usize,
     pub nodes: usize,
@@ -117,22 +128,12 @@ pub struct Report {
     pub verified: bool,
     parts: Vec<Record>,
 }
-fn check_accessor(doc: &V, bin: &[u8], out: &V, result: &[u8], index: &V) -> Result<()> {
-    let i = id(index)?;
-    ensure!(
-        Data::access(doc, bin, i)? == Data::access(out, result, i)?,
-        "Datos de esqueleto o animación diferentes al reabrir el GLB"
-    );
-    Ok(())
-}
 fn check_scene(doc: &V, bin: &[u8], out: &V, result: &[u8]) -> Result<()> {
     for name in [
         "asset",
         "nodes",
         "scene",
         "scenes",
-        "skins",
-        "animations",
         "materials",
         "samplers",
         "cameras",
@@ -144,17 +145,44 @@ fn check_scene(doc: &V, bin: &[u8], out: &V, result: &[u8]) -> Result<()> {
     ] {
         ensure!(doc[name] == out[name], "Cambió la sección {name}")
     }
-    for anim in list(&doc["animations"]) {
-        for s in list(&anim["samplers"]) {
-            check_accessor(doc, bin, out, result, &s["input"])?;
-            check_accessor(doc, bin, out, result, &s["output"])?;
+    // Accessor numbers may move when unused data is removed. Compare their
+    // decoded values and all other fields, including interpolation and targets.
+    let verify = |original: &mut V, actual: &V| -> Result<()> {
+        ensure!(
+            Data::access(doc, bin, id(original)?)? == Data::access(out, result, id(actual)?)?,
+            "Datos de esqueleto o animación diferentes al reabrir el GLB"
+        );
+        *original = actual.clone();
+        Ok(())
+    };
+    let mut animations = doc["animations"].clone();
+    for (ai, anim) in animations.as_array_mut().into_iter().flatten().enumerate() {
+        for (si, sampler) in anim
+            .get_mut("samplers")
+            .and_then(V::as_array_mut)
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
+            for key in ["input", "output"] {
+                verify(
+                    &mut sampler[key],
+                    &out["animations"][ai]["samplers"][si][key],
+                )?;
+            }
         }
     }
-    for s in list(&doc["skins"]) {
-        if !s["inverseBindMatrices"].is_null() {
-            check_accessor(doc, bin, out, result, &s["inverseBindMatrices"])?;
+    ensure!(
+        animations == out["animations"],
+        "Cambió la sección animations"
+    );
+    let mut skins = doc["skins"].clone();
+    for (si, skin) in skins.as_array_mut().into_iter().flatten().enumerate() {
+        if let Some(i) = skin.get_mut("inverseBindMatrices") {
+            verify(i, &out["skins"][si]["inverseBindMatrices"])?;
         }
     }
+    ensure!(skins == out["skins"], "Cambió la sección skins");
     ensure!(
         list(&doc["images"]).len() == list(&out["images"]).len(),
         "Faltan imágenes"
@@ -222,6 +250,12 @@ pub fn optimize_observed(
     notify: &mut dyn FnMut(&'static str, usize, usize),
 ) -> Result<(Vec<u8>, Report)> {
     let start = Instant::now();
+    ensure!(
+        params
+            .texture_limit
+            .is_none_or(|v| matches!(v, 512 | 1024 | 2048)),
+        "Invalid texture limit"
+    );
     let mut extra = Vec::new();
     let mut history = Vec::new();
     loop {
@@ -258,6 +292,15 @@ pub fn optimize_observed(
                 continue;
             }
         }
+        let bytes = if let Some(limit) = params.texture_limit {
+            notify("textures", 0, 0);
+            let (updated, images) = texture::optimize(bytes, limit)?;
+            report.resized_images = images;
+            report.bytes_out = updated.len();
+            updated
+        } else {
+            bytes
+        };
         report.motion_checks = history;
         notify("done", report.triangles_in, report.triangles_out);
         report.duration_ms = start.elapsed().as_secs_f64() * 1000.;
@@ -290,6 +333,10 @@ fn attempt(
     );
     let start = Instant::now();
     let (doc, bin) = split(input)?;
+    ensure!(
+        !params.auto || params.strategy == Strategy::Adaptive,
+        "--auto requires --strategy adaptive"
+    );
     if let Some(p) = pins {
         ensure!(
             params.seam_gap == 0.,
@@ -365,6 +412,15 @@ fn attempt(
                 }
             }
             part.write(&mut output, &plan)?;
+            if params.smooth_missing
+                && pins.is_none()
+                && let Some(data) = shading::transfer(&part, &plan)
+            {
+                let accessor = output.set(None, data)?;
+                output.doc["meshes"][mi]["primitives"][pi]["attributes"]["NORMAL"] =
+                    serde_json::json!(accessor);
+                plan.record.generated_normals = true;
+            }
             changes.push(plan);
         }
     }
@@ -372,6 +428,7 @@ fn attempt(
     let reduced = changes
         .iter()
         .any(|c| c.record.triangles_out < c.record.triangles_in);
+    let pruned_accessors = if reduced { output.prune_unused()? } else { 0 };
     let bytes = if reduced {
         output.finish(&doc, bin)?
     } else {
@@ -390,7 +447,14 @@ fn attempt(
         if let Some(p) = moved.take() {
             stitch::set_positions(&mut before, p);
         }
-        let after = Part::read(&reopened, buffer, mi, pi)?;
+        let mut after = Part::read(&reopened, buffer, mi, pi)?;
+        if plan.record.generated_normals {
+            let (_, actual) = after.attrs.remove("NORMAL").context("Atributo omitido")?;
+            ensure!(
+                shading::transfer(&before, plan).is_some_and(|expected| expected == actual),
+                "Las normales transferidas no coinciden con el original"
+            );
+        }
         if let Some(outline) = footprint {
             ensure!(
                 outline == footprint::outline(&quality::surface(&after.positions, &after.indices)),
@@ -409,6 +473,8 @@ fn attempt(
         targets: parts.iter().map(|r| r.targets).sum(),
         bytes_in: input.len(),
         bytes_out: bytes.len(),
+        pruned_accessors,
+        resized_images: Vec::new(),
         meshes: list(&doc["meshes"]).len(),
         nodes: list(&doc["nodes"]).len(),
         skins: motion.skins,

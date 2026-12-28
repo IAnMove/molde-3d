@@ -2,16 +2,22 @@ import {t,fixed,onLanguage,engineMessage} from "../language.js";
 import {mountLatest,saveLatest,outputName} from "./recovery.js";
 import {makeExample} from "./example.js";
 const $=id=>document.getElementById(id);
+const balanced={ratio:4.5,error:.4,motion:.65,silhouette:1,normal:15,frames:13};
 const profiles={
-  balanced:{ratio:4.5,error:.4,motion:.65,silhouette:1,normal:15,frames:13},
+  balanced,
+  auto:{...balanced,auto:true},
+  near:{...balanced,auto:true,screen:768},
+  mobile:{...balanced,auto:true,texture:1024},
   detail:{ratio:9,error:.23,motion:.48,silhouette:.45,normal:11,frames:13},
   distant:{ratio:2.5,error:.6,motion:.9,silhouette:1.5,normal:17,frames:13}
 };
 
 function settings(){
   const p=profiles[$("quality").value];
-  const error=$("restLimit").valueAsNumber;
+  const px=p.auto?Number($("screenSize").value):0;
+  const error=Math.min($("restLimit").valueAsNumber,px?100/px:Infinity);
   return {ratio:$("percent").valueAsNumber/100,error,motion_error:$("poseLimit").valueAsNumber,
+    smooth_missing:$("smoothMissing").checked,auto:!!p.auto,texture_limit:Number($("textureLimit").value)||null,
     resolution:448,frames:p.frames,max_silhouette:p.silhouette,max_normal:p.normal,
     refine_motion:$("checkMotion").value!=="0",motion_subdivisions:Number($("checkMotion").value)||2,
     preserve_footprint:$("footprint").checked,
@@ -25,7 +31,7 @@ function prepareRow(file,source,result,data){
   const worst=Object.fromEntries(fields.map(key=>[key,Math.max(0,...reduced.map(p=>p.attempts.at(-1).metrics[key]))]));
   const sum=fn=>data.parts.reduce((n,p)=>n+fn(p),0);
   return {...data,file:file.name,primitives:data.parts.length,changed:reduced.length,
-    local:{source,result},worst,contacts_before:sum(p=>p.contacts_before),contacts_after:sum(p=>p.contacts_after),
+    generated_normals:data.parts.some(p=>p.generated_normals),levels:sum(p=>p.attempts.length),local:{source,result},worst,contacts_before:sum(p=>p.contacts_before),contacts_after:sum(p=>p.contacts_after),
     repaired:sum(p=>p.repair?.pairs??0),protected_morph:sum(p=>p.morph_vertices),
     footprint_supports:sum(p=>p.footprint_supports??0),flat_normals:data.parts.some(p=>p.flat_normals),
     pinned_vertices:sum(p=>p.pinned_vertices??0),
@@ -131,6 +137,7 @@ export function mountLocal({available,current,add}){
     if(stage==="reduce")attempt=Number(x);
     phase=stage==="poses"?t("Comprobando poses ")+x+t(" de ")+n:
       stage==="surface"?t("Reduciendo superficie ")+x+t(" de ")+n:
+      stage==="textures"?t("Reduciendo texturas"):
       stage==="verify"?t("Verificando el archivo"):
       stage==="done"?t("Preparando la comparación"):t("Analizando el GLB");
     showStage();
@@ -139,19 +146,39 @@ export function mountLocal({available,current,add}){
   function preset(){
     const profile=profiles[$("quality").value];
     $("percent").value=profile.ratio;
+    $("targetRatio").hidden=$("manualHelp").hidden=!!profile.auto;
+    $("autoHelp").hidden=$("screenRow").hidden=!profile.auto;
+    $("percent").disabled=!!profile.auto;
+    $("screenSize").value=String(profile.screen??0);
+    $("smoothMissing").checked=!!profile.screen;
+    $("textureLimit").value=String(profile.texture||"");
     $("restLimit").value=profile.error;
     $("poseLimit").value=profile.motion;
-    $("uvLimit").value=({detail:"1.5",balanced:"2.25",distant:"5"})[$("quality").value];
+    $("uvLimit").value=({detail:"1.5",balanced:"2.25",auto:"2.25",near:"2.25",mobile:"2.25",distant:"5"})[$("quality").value];
     showTip();
   }
   function showTip(){
+    $("smoothHelp").hidden=!$("smoothMissing").checked;
+    $("screenHelp").hidden=$("screenRow").hidden||$("screenSize").value==="0";
+    $("textureHelp").hidden=!$("textureLimit").value;
     $("presetTip").textContent={
       detail:t("Para primeros planos y detalles pequeños."),
+      near:t("Para ver de cerca. Ajusta el error a una diagonal de 768 px y suaviza esculturas sin normales."),
+      auto:t("Busca menos caras con los límites de Equilibrada. Puede tardar más y perder detalle de cerca."),
+      mobile:t("Usa Auto y limita las texturas compatibles a 1024 px. Puede perder detalle."),
       balanced:t("Punto de partida para personajes y objetos del juego."),
       distant:t("Para vistas lejanas. Admite cambios más visibles en forma y color.")
     }[$("quality").value];
   }
   $("quality").onchange=preset;
+  $("screenSize").onchange=$("smoothMissing").onchange=()=>{
+    if($("quality").value==="near"&&($("screenSize").value!=="768"||!$("smoothMissing").checked))$("quality").value="auto";
+    showTip();
+  };
+  $("textureLimit").onchange=()=>{
+    if($("quality").value==="mobile"&&$("textureLimit").value!=="1024")$("quality").value="auto";
+    showTip();
+  };
   preset();
 
   function stop(){

@@ -4,7 +4,7 @@
 
 Molde is a local mesh optimizer written in Rust for dense, often AI-generated 3D models. Drop in a self-contained GLB, choose a quality preset and play the original and the result side by side. The browser edition runs on your device with WebAssembly. There is no account, upload step or remote inference service.
 
-[Open Molde](https://molde3d.iaen.es/en/) · [Try the animated demo](https://molde3d.iaen.es/editor/?lang=en&example=mimo) · [Download the beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.3) · [Español](README.es.md)
+[Open Molde](https://molde3d.iaen.es/en/) · [Try the animated demo](https://molde3d.iaen.es/editor/?lang=en&example=mimo) · [Download the beta](https://github.com/IAnMove/molde-3d/releases/tag/v0.1.0-beta.4) · [Español](README.es.md)
 
 ![Mimo, the included procedural robot, playing the same animation in both panes of the GLB editor](docs/scenes.png)
 
@@ -12,10 +12,10 @@ Molde is a local mesh optimizer written in Rust for dense, often AI-generated 3D
 
 | What you want to do | Open |
 | --- | --- |
-| Simplify a rigged, animated or static GLB | [GLB editor, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Scenes.html) |
-| Experiment with static reconstruction, heatmaps and LODs | [Static studio, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Studio.html) |
-| Use both offline editors, the native GUI and CLI on Windows x64 | [Windows ZIP](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Windows-x86_64.zip) |
-| Use both offline editors, the native GUI and CLI on Ubuntu x64 | [Ubuntu archive](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.3/Molde-Ubuntu-x86_64.tar.gz) |
+| Simplify a rigged, animated or static GLB | [GLB editor, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Scenes.html) |
+| Experiment with static reconstruction, heatmaps and LODs | [Static studio, offline HTML](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Studio.html) |
+| Use both offline editors, the native GUI and CLI on Windows x64 | [Windows ZIP](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Windows-x86_64.zip) |
+| Use both offline editors, the native GUI and CLI on Ubuntu x64 | [Ubuntu archive](https://github.com/IAnMove/molde-3d/releases/download/v0.1.0-beta.4/Molde-Ubuntu-x86_64.tar.gz) |
 
 **For animated characters, start with Molde-Scenes.html.** Save it and open it directly in a modern browser with WebGL 2. Try Mimo if you have no GLB handy. The editor follows the browser language on first use and offers an English or Spanish selector. **Download GLB** stays visible above the 3D view on phones, even in expanded mode. The file includes the engine, viewer, font, notices and example generator.
 
@@ -32,6 +32,14 @@ Unpack a desktop archive before opening it. On Windows, run `Molde.exe` for the 
 
 The target is the fraction of triangles to **keep**. Molde can keep more faces, or preserve the original, if it cannot meet the configured checks. Large assets and long clips can exhaust browser memory. Start with a small file.
 
+### Fewer triangles and smaller textures
+
+- **Auto · Fewer triangles** searches below the usual starting budget under the Balanced limits. Fine features such as glasses or wrinkles may change visibly in a close-up.
+- **Auto · 768 px** tightens the sampled rest limit for a 768 px projected diagonal. It also estimates smooth normals for suitable rigid sculptures missing them. Turn smoothing off for hard edges.
+- **Mobile · Auto + 1K** uses the wider Auto limits and tries to shrink supported embedded RGB textures. This can change the appearance. Check the texture savings in Stats.
+
+Balanced remains the default. Texture resizing is opt-in. The engine can drop unreferenced accessors while repacking a reduced core GLB. This may change accessor indices, so use resolved animation data for comparison. No NVIDIA hardware, CUDA, cloud service or additional download is required for processing.
+
 ### What the numbers mean
 
 On Iria, the AI-generated guard in the [interactive comparison](https://molde3d.iaen.es/en/), Balanced reduced **26,893 triangles to 3,296**. The output retained 24 bones and 4 clips. Across 1,237 sampled poses, the maximum measured deviation was 0.6486% of the reference diagonal. The mean silhouette difference at rest was 1.00%. The file shrank from 4,456,208 to 3,595,268 bytes. The demonstration character is not distributed with this project.
@@ -40,7 +48,7 @@ You can reproduce the separate **Mimo** example without any external models. The
 
 ## What Molde does
 
-- **Animated scenes** use quadric-error edge collapses with checks on geometry, topology, seams, silhouette and motion. The GLB keeps supported scene nodes, skins, animation tracks, embedded images and materials. The solver can sample between keyframes and retry with difficult poses. It does not create missing rigs.
+- **Animated scenes** use quadric-error edge collapses with checks on geometry, topology, seams, silhouette and motion. The GLB keeps supported scene nodes, skins, animation tracks and materials. Embedded images are preserved unless resizing is enabled. The solver can sample between keyframes and retry with difficult poses. It does not create missing rigs.
 - **Static meshes** have a separate experimental reconstruction pipeline. It detects planar regions, fits selected analytic shapes and rebuilds patches with shared boundaries and error-driven refinement. Other methods include projected geodesic cells, voxel and distance-field variants, and QEM baselines. Try a matched triangle count before comparing methods.
 - **Validation** includes sampled bidirectional distances, normals, silhouettes and topology. The static studio also offers continuous distance bounds with a work limit. A bound can remain unresolved. Sampling can miss local defects.
 

@@ -66,7 +66,7 @@ export async function saveLatest(row, example) {
     "vertices_in", "vertices_out", "materials", "skins", "bones", "targets", "animation_channels",
     "primitives", "changed", "duration_ms", "worst", "pose_count", "protected_morph", "config",
     "pinned_vertices", "contacts_before", "contacts_after", "repaired", "shift_pct",
-    "footprint_supports", "flat_normals"
+    "footprint_supports", "flat_normals", "levels", "pruned_accessors", "resized_images", "generated_normals"
   ]) summary[key] = row[key];
   summary.clips = row.clips.map(({name}) => ({name}));
   summary.evidence = {motion:row.evidence?.motion};

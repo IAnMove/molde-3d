@@ -98,6 +98,8 @@ pub(super) fn config(strategy: Strategy) -> Config {
     Config {
         strategy,
         ratio: 0.28,
+        auto: false,
+        texture_limit: None,
         error: 0.45,
         motion_error: 1.,
         max_silhouette: 1.,
@@ -110,6 +112,7 @@ pub(super) fn config(strategy: Strategy) -> Config {
         seam_gap: 0.,
         seam_rounds: 1,
         rebuild_flat: false,
+        smooth_missing: false,
         preserve_footprint: false,
         uv_seam: None,
         min_faces: 12,
@@ -403,4 +406,102 @@ fn cannot_overwrite_source_or_report() {
     assert_eq!(fs::read(&path).unwrap(), bytes);
     assert!(!output.exists());
     fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn automatic_levels_keep_the_selected_metrics_and_limits() {
+    let source = fixture();
+    let mut cfg = config(Strategy::Adaptive);
+    cfg.ratio = 0.9;
+    let (_, manual) = optimize(&source, cfg).unwrap();
+    cfg.auto = true;
+    let (output, automatic) = optimize(&source, cfg).unwrap();
+    assert!(automatic.triangles_out < manual.triangles_out);
+    let last = automatic.parts[0].attempts.last().unwrap();
+    assert!(last.rejected.is_none());
+    assert_eq!(automatic.triangles_out, last.triangles);
+    assert!(last.metrics.normal_deg <= cfg.max_normal);
+    assert!(last.metrics.silhouette_pct <= cfg.max_silhouette);
+    assert!(last.metrics.max_pct <= cfg.error);
+    assert!(last.metrics.pose_pct <= cfg.motion_error);
+    assert_eq!(output, optimize(&source, cfg).unwrap().0);
+    cfg.strategy = Strategy::Meshopt;
+    assert!(optimize(&source, cfg).is_err());
+}
+
+#[test]
+fn unreachable_data_can_precede_skin_animation_and_sparse_morph() {
+    let source = fixture();
+    let (mut doc, buf) = split(&source).unwrap();
+    // Move the existing POSITION accessor to the end and leave a hole at 0.
+    let a = doc["accessors"][0].clone();
+    doc["accessors"].as_array_mut().unwrap().push(a);
+    doc["meshes"][0]["primitives"][0]["attributes"]["POSITION"] = json!(10);
+    let input = blob(doc.clone(), buf.to_vec());
+    let mut cfg = config(Strategy::Adaptive);
+    cfg.refine_motion = true;
+    let (out, report) = optimize(&input, cfg).unwrap();
+    assert_eq!(report.pruned_accessors, 1);
+    let (mut after, raw) = split(&out).unwrap();
+    assert_eq!(after["skins"][0]["inverseBindMatrices"], 4);
+    assert_eq!(after["animations"][0]["samplers"][1]["input"], 5);
+    assert_eq!(
+        after["meshes"][0]["primitives"][0]["targets"][0]["POSITION"],
+        7
+    );
+    assert_eq!(report.motion_checks.last().unwrap().exceeded, 0);
+    after["animations"][0]["samplers"][0]["output"] = json!(5);
+    assert!(check_scene(&doc, buf, &after, raw).is_err());
+    doc["extras"] = json!({"retained_by_editor":0});
+    assert_eq!(Pack::new(&doc).unwrap().prune_unused().unwrap(), 0);
+    doc["extras"] = json!({});
+    doc["extensionsUsed"] = json!(["KHR_texture_transform"]);
+    assert_eq!(Pack::new(&doc).unwrap().prune_unused().unwrap(), 0);
+}
+
+#[test]
+fn mobile_resizes_only_rgb_images_after_verifying_animation() {
+    use image::{ImageFormat, Rgb, RgbImage, RgbaImage};
+    let (mut doc, bin) = split(&fixture()).map(|(d, b)| (d, b.to_vec())).unwrap();
+    let mut buf = bin;
+    let mut png = std::io::Cursor::new(Vec::new());
+    let rgb = RgbImage::from_fn(1024, 64, |x, y| Rgb([x as u8, y as u8, (x ^ y) as u8]));
+    rgb.write_to(&mut png, ImageFormat::Png).unwrap();
+    let mut alpha = std::io::Cursor::new(Vec::new());
+    RgbaImage::new(1024, 64)
+        .write_to(&mut alpha, ImageFormat::Png)
+        .unwrap();
+    for data in [png.into_inner(), alpha.into_inner()] {
+        buf.resize(buf.len().next_multiple_of(4), 0);
+        doc["bufferViews"].as_array_mut().unwrap().push(json!({
+            "buffer":0, "byteOffset":buf.len(), "byteLength":data.len()
+        }));
+        buf.extend(data);
+    }
+    let n = list(&doc["bufferViews"]).len();
+    doc["images"] = json!([{"bufferView":n-2,"mimeType":"image/png"},{"bufferView":n-1,"mimeType":"image/png"}]);
+    doc["textures"] = json!([{"source":0},{"source":1}]);
+    doc["materials"] = json!([{"pbrMetallicRoughness":{"baseColorTexture":{"index":0}},"emissiveTexture":{"index":1}}]);
+    let input = blob(doc, buf);
+    let mut cfg = config(Strategy::Adaptive);
+    cfg.refine_motion = true;
+    let (base, old) = optimize(&input, cfg).unwrap();
+    assert!(old.resized_images.is_empty());
+    cfg.texture_limit = Some(512);
+    let (output, new) = optimize(&input, cfg).unwrap();
+    assert_eq!(new.resized_images.len(), 1);
+    assert_eq!(new.resized_images[0].after, [512, 32]);
+    assert!(output.len() < base.len());
+    assert_eq!(new.bytes_out, output.len());
+    assert_eq!(new.triangles_out, old.triangles_out);
+    let (a, b) = split(&base).unwrap();
+    let (x, y) = split(&output).unwrap();
+    assert_eq!(a["animations"], x["animations"]);
+    assert_eq!(a["skins"], x["skins"]);
+    for i in 1..list(&a["bufferViews"]).len() {
+        assert_eq!(view(&a, b, i).unwrap(), view(&x, y, i).unwrap());
+    }
+    assert!(gltf::Gltf::from_slice(&output).is_ok());
+    cfg.texture_limit = Some(0);
+    assert!(optimize(&input, cfg).is_err());
 }

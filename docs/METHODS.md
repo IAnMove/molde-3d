@@ -56,3 +56,20 @@ Repeat on different shapes and densities. Check the actual counts and all reject
 ## Background
 
 Molde combines established methods and tests the combination on specific assets. The animated route builds on [quadric error metrics](https://www.cs.cmu.edu/~garland/quadrics/), [deformation-sensitive decimation](https://research.cs.wisc.edu/graphics/Gallery/DSD/) and [articulated mesh simplification](https://doi.org/10.1111/j.1467-8659.2009.01374.x). [meshoptimizer](https://meshoptimizer.org/) supplies the reference simplifier. The project makes no claim of a universal advantage over these techniques.
+
+## Automatic budgets and optional texture resizing
+
+The scene solver runs on CPU in native Rust and WebAssembly. Auto uses the existing constrained QEM collapse sequence. It starts as low as 0.1% subject to the face floor, locks and the local acceptance tests. It can undo and redo entire edge collapses by swapping changed triangle records. If a level fails and a larger one passes with the same locks, it can check up to four intermediate levels. It keeps an accepted candidate, including its measured errors. The search stops when the bracket is sufficiently small. Errors are sampled and need not be monotone. This is a bounded search with no guarantee of a global minimum. See [Progressive meshes](https://hhoppe.com/proj/pm/) for background.
+
+The browser's optional screen-size setting tightens the per-primitive sampled rest threshold to the smaller of the configured percentage and 100 divided by the projected diagonal in pixels. It is an orthographic scale estimate. Close-ups, perspective and unseen poses may exceed the apparent one-pixel target. This control does not measure rendered color or detect every local artifact.
+
+The conservative repacker keeps references from primitive attributes, indices, sparse morph targets, skin matrices and animation samplers. It skips pruning when extensions or opaque metadata may carry private references. The export check resolves the old and new accessors before comparing animation and skin data. No rig weights or animation keys are fitted or regenerated.
+
+After motion verification, the optional texture pass filters supported embedded RGB JPEG and PNG images with longest side up to 4096 pixels. It averages color in linear light, renormalizes tangent-space normals and averages packed data channels separately. Images with alpha, conflicting roles or shared views are skipped. The pass reopens the encoded images, checks all packed views and accepts only smaller outputs. Re-encoding and resizing may blur details and create seams. Original maps remain the default. Motion checks on separate files assume the same images, so compare motion before opting into texture changes.
+
+```sh
+./molde scene original.glb auto.glb --auto --ratio 0.045 --error 0.4 --resolution 448 --frames 13 --refine-motion --motion-subdivisions 8 --reproject --uv-seam 2.25 --rebuild-flat --report auto.json
+./molde scene auto.glb mobile.glb --ratio 1 --texture-limit 1024 --report textures.json
+```
+
+The second command leaves geometry unchanged. For the close-up preset, use the first command with an error of 0.13020833333333334 and add `--smooth-missing`. That option transfers angle-weighted normals from the original rigid mesh when appropriate. Existing normals, skins and morphs are excluded.

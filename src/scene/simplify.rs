@@ -38,6 +38,7 @@ pub(super) struct Record {
     pub pinned_vertices: usize,
     pub footprint_supports: usize,
     pub flat_normals: bool,
+    pub generated_normals: bool,
     pub targets: usize,
     pub skinned: bool,
     pub outcome: &'static str,
@@ -334,6 +335,7 @@ impl Part {
             pinned_vertices: pins.len(),
             footprint_supports,
             flat_normals: false,
+            generated_normals: false,
             targets: self.targets.len(),
             skinned: self.skin.is_some(),
             outcome: "original",
@@ -418,7 +420,7 @@ impl Part {
             cfg.strategy,
             super::Strategy::Adaptive | super::Strategy::Guarded
         );
-        let ratios = if fine {
+        let mut ratios = if fine {
             vec![
                 cfg.ratio, 0.06, 0.09, 0.12, 0.16, 0.20, 0.24, 0.29, 0.34, 0.38, 0.42, 0.46, 0.50,
                 0.55, 0.60, 0.66, 0.73, 0.78, 0.84, 0.89, 0.93, 0.97,
@@ -426,7 +428,14 @@ impl Part {
         } else {
             vec![cfg.ratio, 0.16, 0.24, 0.34, 0.46, 0.60, 0.73, 0.84, 0.93]
         };
-        for ratio in ratios.into_iter().filter(|&r| r >= cfg.ratio) {
+        ratios.retain(|&r| r >= cfg.ratio);
+        if cfg.auto {
+            let floor = cfg.ratio.min(0.001);
+            ratios.push(floor);
+            ratios.extend([0.01, 0.025, 0.045].into_iter().filter(|&r| r < cfg.ratio));
+            ratios.sort_unstable_by(f64::total_cmp);
+        }
+        for ratio in ratios {
             let target = ((ratio * count as f64).ceil() as usize).max(cfg.min_faces);
             if target <= previous || target >= count {
                 continue;
@@ -437,7 +446,7 @@ impl Part {
             }
             for repair in 0..=4 {
                 let locks = flags.iter().filter(|x| x.contains(Flag::Lock)).count();
-                let ids = if link {
+                let mut ids = if link {
                     graph.contract(&flags, target, cfg, &mut stream)
                 } else if weights.is_empty() {
                     meshopt::simplify_with_locks_decoder(
@@ -473,7 +482,7 @@ impl Part {
                     break;
                 }
                 seen.push((locks, ids.len()));
-                let q = reference.check(&ids, cfg);
+                let mut q = reference.check(&ids, cfg);
                 let accepted = q.reason.is_none();
                 record.attempts.push(Attempt {
                     requested: target,
@@ -484,6 +493,47 @@ impl Part {
                     metrics: q.stats,
                 });
                 if accepted {
+                    if cfg.auto {
+                        // Only compare levels from the same collapse sequence.
+                        // Keep a verified upper bound even if errors are non-monotone.
+                        let mut best = record.attempts.pop().unwrap();
+                        let mut low = record
+                            .attempts
+                            .last()
+                            .filter(|a| a.locks == locks)
+                            .map_or(best.triangles, |a| a.triangles);
+                        for _ in 0..4 {
+                            let span = best.triangles.saturating_sub(low);
+                            if span <= 4.max(best.triangles / 100) {
+                                break;
+                            }
+                            let requested = low + span / 2;
+                            let probe = stream.level(requested);
+                            let triangles = probe.len() / 3;
+                            if triangles <= low || triangles >= best.triangles {
+                                break;
+                            }
+                            let test = reference.check(&probe, cfg);
+                            let mut attempt = Attempt {
+                                requested,
+                                triangles,
+                                locks,
+                                rejected: test.reason,
+                                topology: test.topology,
+                                metrics: test.stats,
+                            };
+                            if test.reason.is_none() {
+                                ids = probe;
+                                q.topology = test.topology;
+                                std::mem::swap(&mut best, &mut attempt);
+                            } else {
+                                low = triangles;
+                            }
+                            record.attempts.push(attempt);
+                        }
+                        // Consumers read the last attempt as the exported level.
+                        record.attempts.push(best);
+                    }
                     let contacts_after =
                         quality::contacts(&quality::surface(&self.positions, &ids));
                     ensure!(
@@ -530,7 +580,7 @@ impl Part {
                         record,
                     });
                 }
-                if q.bad.is_empty() || repair == 4 {
+                if q.bad.is_empty() || repair == 4 || (cfg.auto && ratio < cfg.ratio) {
                     break;
                 }
                 let mut new_locks = 0;
